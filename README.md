@@ -200,10 +200,12 @@ Open **http://localhost:5173** in your browser! On the Sign-In page (`/auth`), y
 
 #### 1. Set Up Supabase (Database & Login)
 1. Create a free account and project at [supabase.com](https://supabase.com).
-2. In your Supabase project, open **SQL Editor** and run these three files from `supabase/migrations/` **in order**:
+2. In your Supabase project, open **SQL Editor** and run these files from `supabase/migrations/` **in order**:
    1. `001_initial_schema.sql`
    2. `002_rls_policies.sql`
    3. `003_seed_reference_data.sql`
+   4. `004_fixed_dinner_tables.sql`
+   5. `005_service_role_grants.sql` (without it the backend gets "permission denied" on new projects)
 3. Go to **Project Settings → API** and copy:
    - **Project URL** (`SUPABASE_URL`)
    - **anon public key** (`VITE_SUPABASE_ANON_KEY` — safe for frontend)
