@@ -1,8 +1,10 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
+import { Crosshairs, MeadowBackground } from './components/brand/Brand'
 import { OrganiserRoute, ProtectedRoute } from './components/layout/ProtectedRoute'
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
@@ -24,9 +26,11 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <AuthProvider>
         <BrowserRouter>
-          <div className="min-h-screen flex flex-col bg-cream text-teal-deep">
-            <Navbar />
-            <main className="flex-1">
+          <div className="min-h-screen flex flex-col text-ink">
+            <MeadowBackground />
+            <div className="w-full max-w-[1240px] mx-auto px-2 sm:px-5 lg:px-8 pt-2 sm:pt-5 flex-1 flex flex-col">
+              <Navbar />
+              <PageSheet>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/auth" element={<AuthPage />} />
@@ -86,12 +90,25 @@ export function App() {
                   <Route path="audit-feedback" element={<AdminAuditFeedbackPage />} />
                 </Route>
               </Routes>
-            </main>
+              </PageSheet>
+            </div>
             <Footer />
           </div>
         </BrowserRouter>
       </AuthProvider>
     </MotionConfig>
+  )
+}
+
+/** Every page but the landing page sits on one pale sheet; the landing page lays out its own panels over the meadow. */
+function PageSheet({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  if (pathname === '/') return <main className="flex-1">{children}</main>
+  return (
+    <main className="sheet border-t-0 flex-1 mb-2 sm:mb-5">
+      <Crosshairs />
+      {children}
+    </main>
   )
 }
 

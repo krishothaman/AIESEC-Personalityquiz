@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 
 DISCLAIMER = (
-    "Entertainment-oriented event profile: Beyond the Bio archetypes are designed as playful "
+    "Entertainment-oriented event profile: Four of a Kind archetypes are designed as playful "
     "conversation starters for this social café event, not psychological diagnoses or scientifically "
     "established personality types."
 )

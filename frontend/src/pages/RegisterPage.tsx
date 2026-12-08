@@ -77,15 +77,15 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">
-      <div className="bg-cream-50 border border-cream-300 rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
+      <div className="bg-paper border border-line rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-coffee-dark">
+          <span className="text-xs font-mono text-bloom-dark">
             Step 1: Your Details
           </span>
-          <h1 className="font-serif text-3xl font-semibold text-teal-deep mt-1">
+          <h1 className="font-display text-3xl font-medium text-ink mt-1">
             Participant Registration
           </h1>
-          <p className="text-sm text-teal-deep/75 mt-1">
+          <p className="text-sm text-ink/75 mt-1">
             Tell us who you are and how we may use your data. You’ll get an event ID (like AIE001) when you submit.
           </p>
         </div>
@@ -93,7 +93,7 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="full-name" className="block text-sm font-medium text-teal-deep mb-1">
+              <label htmlFor="full-name" className="block text-sm font-medium text-ink mb-1">
                 Full name *
               </label>
               <input
@@ -103,12 +103,12 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g., Maya Kulkarni"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="preferred-name" className="block text-sm font-medium text-teal-deep mb-1">
+              <label htmlFor="preferred-name" className="block text-sm font-medium text-ink mb-1">
                 Preferred display name *
               </label>
               <input
@@ -118,14 +118,14 @@ export function RegisterPage() {
                 value={preferredName}
                 onChange={(e) => setPreferredName(e.target.value)}
                 placeholder="Shown to your tablemates"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="reg-email" className="block text-sm font-medium text-teal-deep mb-1">
+              <label htmlFor="reg-email" className="block text-sm font-medium text-ink mb-1">
                 Email address *
               </label>
               <input
@@ -134,12 +134,12 @@ export function RegisterPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="organisation" className="block text-sm font-medium text-teal-deep mb-1">
+              <label htmlFor="organisation" className="block text-sm font-medium text-ink mb-1">
                 College or organisation (optional)
               </label>
               <input
@@ -148,13 +148,13 @@ export function RegisterPage() {
                 value={organisation}
                 onChange={(e) => setOrganisation(e.target.value)}
                 placeholder="University, company, or community"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="companions" className="block text-sm font-medium text-teal-deep mb-1">
+            <label htmlFor="companions" className="block text-sm font-medium text-ink mb-1">
               Coming with friends? Their emails (optional)
             </label>
             <input
@@ -163,15 +163,15 @@ export function RegisterPage() {
               value={companions}
               onChange={(e) => setCompanions(e.target.value)}
               placeholder="friend@example.com, another@example.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
             />
-            <p className="text-xs text-teal-deep/60 mt-1">
+            <p className="text-xs text-ink/60 mt-1">
               We'll seat you at different tables so everyone meets someone new.
             </p>
           </div>
 
           <div>
-            <span className="block text-sm font-medium text-teal-deep mb-2">
+            <span className="block text-sm font-medium text-ink mb-2">
               Preferred conversation languages * (select all that you’re comfortable chatting in)
             </span>
             <div className="flex flex-wrap gap-2">
@@ -185,8 +185,8 @@ export function RegisterPage() {
                     aria-pressed={selected}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                       selected
-                        ? 'bg-teal-deep text-cream-50 border-teal-deep'
-                        : 'bg-white text-teal-deep border-cream-300 hover:bg-cream-100'
+                        ? 'bg-ink text-paper border-ink'
+                        : 'bg-white text-ink border-line hover:bg-paper-2'
                     }`}
                   >
                     {selected && <Check className="w-3.5 h-3.5" />}
@@ -197,17 +197,17 @@ export function RegisterPage() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-cream-200">
+          <div className="space-y-3 pt-2 border-t border-mist">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={is18Plus}
                 onChange={(e) => setIs18Plus(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
+                className="mt-1 h-4 w-4 rounded border-line text-ink"
                 required
               />
-              <span className="text-sm text-teal-deep">
-                <strong>I confirm that I am at least 18 years old *</strong> (Beyond the Bio is an 18+ event)
+              <span className="text-sm text-ink">
+                <strong>I confirm that I am at least 18 years old *</strong> (Four of a Kind is an 18+ event)
               </span>
             </label>
 
@@ -216,20 +216,20 @@ export function RegisterPage() {
                 type="checkbox"
                 checked={codeOfConduct}
                 onChange={(e) => setCodeOfConduct(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
+                className="mt-1 h-4 w-4 rounded border-line text-ink"
                 required
               />
-              <span className="text-sm text-teal-deep">
+              <span className="text-sm text-ink">
                 <strong>I agree to the Event Code of Conduct *</strong> I’ll treat everyone with respect, and I understand this is not a dating event.{' '}
-                <Link to="/privacy#conduct" className="text-aiesec-blue underline">
+                <Link to="/privacy#conduct" className="text-bloom-dark underline">
                   Read full Code
                 </Link>
               </span>
             </label>
 
-            <div className="bg-sage-tint/70 border border-sage/30 rounded-2xl p-4 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-deep flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-aiesec-blue" /> Optional Consent Preferences
+            <div className="bg-moss-tint/70 border border-moss/30 rounded-2xl p-4 space-y-3">
+              <p className="text-xs font-mono text-ink flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-bloom-dark" /> Optional Consent Preferences
               </p>
 
               <label className="flex items-start gap-3 cursor-pointer">
@@ -237,9 +237,9 @@ export function RegisterPage() {
                   type="checkbox"
                   checked={consentProfiling}
                   onChange={(e) => setConsentProfiling(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
+                  className="mt-1 h-4 w-4 rounded border-line text-ink"
                 />
-                <span className="text-sm text-teal-deep/90">
+                <span className="text-sm text-ink/90">
                   <strong>Answer the personality questions (optional):</strong> 12 short Mini-IPIP questions give you a personality card and let us use personality when we seat you. If you leave this unticked, you skip the questions and we seat you on interests and conversation preferences only.
                 </span>
               </label>
@@ -249,9 +249,9 @@ export function RegisterPage() {
                   type="checkbox"
                   checked={consentShareInterests}
                   onChange={(e) => setConsentShareInterests(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
+                  className="mt-1 h-4 w-4 rounded border-line text-ink"
                 />
-                <span className="text-sm text-teal-deep/90">
+                <span className="text-sm text-ink/90">
                   <strong>Show my tablemates the interests we share (optional)</strong>
                 </span>
               </label>
@@ -267,7 +267,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-teal-deep text-cream-50 font-semibold py-3.5 rounded-2xl hover:bg-teal-soft transition-colors disabled:opacity-60"
+            className="w-full bg-ink font-mono text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-ink-soft transition-colors disabled:opacity-60"
           >
             {submitting ? 'Registering…' : 'Complete Registration & Continue'}
           </button>

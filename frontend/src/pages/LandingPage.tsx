@@ -1,23 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import {
-  ArrowRight,
-  Calendar,
-  ChevronDown,
-  Coffee,
-  Compass,
-  Globe,
-  HeartHandshake,
-  MapPin,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from 'lucide-react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { apiRequest } from '../lib/api'
-import { CafeTableIllustration, CoffeeCupIllustration } from '../components/illustrations/CafeIllustrations'
 import { useAuth } from '../context/AuthContext'
+import { Crosshairs, EVENT_NAME } from '../components/brand/Brand'
 
 interface PublicEvent {
   name: string
@@ -32,10 +18,54 @@ interface PublicEvent {
   raw_response_retention_days: number
 }
 
+const FALLBACK_EVENT: PublicEvent = {
+  name: EVENT_NAME,
+  subtitle: 'An AIESEC Experience',
+  headline: 'Strangers today. Stories tomorrow.',
+  supporting_text: '36 people. 9 tables. Conversations beyond the ordinary.',
+  venue_name: 'Venue to be announced',
+  venue_address: 'Shared once you’re confirmed',
+  event_date: 'Date to be announced',
+  capacity: 36,
+  round_duration_minutes: 20,
+  raw_response_retention_days: 30,
+}
+
+const STEPS = [
+  {
+    title: 'Share how you talk',
+    text: 'Answer 12 short personality questions (optional), tell us how you like to talk, and pick 3 interests.',
+  },
+  {
+    title: 'Get your profile card',
+    text: 'See your conversation strengths. If you skip the questions, your card is built from your interests.',
+  },
+  {
+    title: 'Get seated',
+    text: 'We seat you with guests who speak a language you speak, based on interests, conversation style and goals, with a mix of talkers and listeners at every table.',
+  },
+  {
+    title: 'Meet your table',
+    text: 'On the day, see your table number, your tablemates’ names and your table’s conversation starters.',
+  },
+]
+
+const PROMISES = [
+  ['No walking up to strangers.', 'You get a table number and conversation starters.'],
+  ['You choose who to avoid.', 'Ask not to sit with people you already know, or send organisers a private note about seating.'],
+  ['Your contacts stay private.', 'We share contact details only when both of you opt in.'],
+]
+
+const ON_THE_DAY = [
+  ['Arrive', 'Check in, put your phone away, and head to the table on your card.'],
+  ['Dinner', 'Share a meal with three guests matched on interests, with a mix of talkers and listeners.'],
+  ['After', 'Swap contacts only if both of you opt in.'],
+]
+
 const FAQS = [
   {
-    q: 'Is Beyond the Bio a dating event?',
-    a: 'No. Beyond the Bio is for friendship, networking and cultural exchange, over dinner in a café.',
+    q: `Is ${EVENT_NAME} a dating event?`,
+    a: `No. ${EVENT_NAME} is for friendship, networking and cultural exchange, over dinner in a café.`,
   },
   {
     q: 'Do I have to complete the personality questionnaire?',
@@ -55,375 +85,239 @@ const FAQS = [
   },
 ]
 
+// An illustrative table card, so visitors see what they get on the night. Names are made up.
+const SAMPLE_TABLE = {
+  number: 7,
+  seats: ['You', 'Priya', 'Jonas', 'Mei'],
+  shared: ['Travel', 'Film', 'Cooking'],
+  starter: 'What’s a place that changed how you think about home?',
+}
+
 export function LandingPage() {
   const { user, participant } = useAuth()
-  const [eventInfo, setEventInfo] = useState<PublicEvent | null>(null)
+  const [eventInfo, setEventInfo] = useState<PublicEvent>(FALLBACK_EVENT)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   useEffect(() => {
     apiRequest<PublicEvent>('/api/event')
       .then(setEventInfo)
-      .catch(() => {
-        // Fallback defaults aligned with configurable schema
-        setEventInfo({
-          name: 'Beyond the Bio',
-          subtitle: 'An AIESEC Experience',
-          headline: 'Strangers today. Stories tomorrow.',
-          supporting_text: '36 people. 9 tables. Conversations beyond the ordinary.',
-          venue_name: 'Venue Configurable by Organiser',
-          venue_address: 'Details shared upon confirmation',
-          event_date: 'Date Configurable by Organiser',
-          capacity: 36,
-          round_duration_minutes: 20,
-          raw_response_retention_days: 30,
-        })
-      })
+      .catch(() => setEventInfo(FALLBACK_EVENT))
   }, [])
 
   const primaryCtaTarget = !user ? '/auth' : !participant ? '/register' : '/assessment'
+  const capacity = eventInfo.capacity || 36
 
   return (
-    <div className="overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-20 md:pb-24">
-        <div className="grid lg:grid-cols-12 gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-tint border border-sage/30 text-teal-deep text-xs font-semibold tracking-wide uppercase">
-              <span className="w-2 h-2 rounded-full bg-aiesec-blue" />
-              {eventInfo?.subtitle || 'An AIESEC Experience'} · 18+ Social Café Event
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-coffee-dark mb-2">
-                {eventInfo?.name || 'Beyond the Bio'}
-              </p>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-semibold text-teal-deep leading-[1.1] tracking-tight">
-                {eventInfo?.headline || 'Strangers today. Stories tomorrow.'}
-              </h1>
-            </div>
-
-            <p className="text-lg sm:text-xl text-teal-deep/80 max-w-xl leading-relaxed">
-              {eventInfo?.supporting_text ||
-                '36 people. 9 tables. Conversations beyond the ordinary.'}
+    <div className="pb-2 sm:pb-5">
+      {/* Hero */}
+      <section className="sheet border-t-0 overflow-hidden">
+        <Crosshairs />
+        <div className="dots absolute inset-y-0 right-0 w-2/3 pointer-events-none" aria-hidden="true" />
+        <div className="relative grid lg:grid-cols-[1fr_340px] gap-10 lg:gap-16 px-5 sm:px-10 lg:px-14 pt-14 pb-12 sm:pt-20 sm:pb-16">
+          <div>
+            <h1 className="font-display text-[clamp(3rem,8vw,5.75rem)] font-medium leading-[0.95] text-ink">
+              {EVENT_NAME}
+            </h1>
+            <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.25rem)] font-normal leading-[1.12] text-ink/80 mt-5 max-w-xl">
+              {eventInfo.headline}
+            </h2>
+            <p className="text-base sm:text-lg text-ink/70 mt-5 max-w-lg leading-relaxed">
+              {eventInfo.supporting_text} An AIESEC dinner for friendship and cultural exchange, not dating.
             </p>
-
-            <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
-              <Link
-                to={primaryCtaTarget}
-                className="inline-flex items-center justify-center gap-2 bg-teal-deep text-cream-50 font-semibold px-6 py-3.5 rounded-2xl shadow-cafe hover:bg-teal-soft transition-colors"
-              >
+            <div className="flex flex-wrap gap-3 mt-8">
+              <Link to={primaryCtaTarget} className="btn-primary px-5 py-3">
                 Discover Your Personality
-                <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href="#how-it-works"
-                className="inline-flex items-center justify-center gap-2 bg-cream-50 text-teal-deep font-semibold px-6 py-3.5 rounded-2xl border border-cream-300 hover:bg-cream-200 transition-colors"
-              >
+              <a href="#how-it-works" className="btn-ghost px-5 py-3">
                 How It Works
               </a>
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs sm:text-sm text-teal-deep/75">
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-coffee" /> ~{eventInfo?.capacity || 36} Guests
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Coffee className="w-4 h-4 text-coffee" /> Dinner at Tables of 4
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-sage" /> Friendship &amp; Exchange (Not Dating)
-              </span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="lg:col-span-5 flex justify-center"
-          >
-            <div className="bg-cream-50 border border-cream-300 rounded-[28px] p-6 sm:p-8 shadow-cafe w-full max-w-md">
-              <CafeTableIllustration />
-              <div className="mt-4 pt-4 border-t border-cream-200 flex items-center justify-between text-xs text-teal-deep/75">
-                <span className="font-medium">Seated by shared interests</span>
-                <span className="px-2.5 py-1 rounded-full bg-cream-200 font-semibold text-coffee-dark">
-                  4 guests / table
-                </span>
+          <dl className="self-end bg-paper border border-line text-sm">
+            {[
+              ['Date', eventInfo.event_date],
+              ['Venue', eventInfo.venue_name],
+              ['Where', eventInfo.venue_address],
+              ['Seats', `${capacity} guests, tables of 4`],
+              ['Who', 'Adults 18+'],
+            ].map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[72px_1fr] gap-3 px-4 py-3 border-b border-line last:border-0">
+                <dt className="font-mono text-xs text-ink/55 pt-0.5">{k}</dt>
+                <dd className="text-ink">{v}</dd>
               </div>
-            </div>
-          </motion.div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* About the Experience */}
-      <section className="bg-cream-50 border-y border-cream-300/70 py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
-          <div className="md:col-span-4 flex justify-center">
-            <div className="bg-cream-100 rounded-3xl p-8 border border-cream-300/70 flex flex-col items-center text-center">
-              <CoffeeCupIllustration className="w-28 h-28 mb-4" />
-              <p className="font-serif text-lg font-semibold text-teal-deep">Skip the Small Talk</p>
-              <p className="text-xs text-teal-deep/70 mt-1">
-                Leave behind awkward networking rooms and surface-level bios.
+      {/* Window onto the meadow, holding an example of the card guests get */}
+      <section
+        className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-14 sm:py-20 flex justify-center"
+        aria-label="Example table card"
+      >
+        <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
+        <figure className="relative w-full max-w-[420px] bg-paper shadow-cafe border border-line">
+          <Crosshairs className="text-paper/80" />
+          <div className="flex items-center justify-between px-5 py-3 border-b border-line">
+            <span className="font-mono text-xs text-ink/60">Your table</span>
+            <span className="font-mono text-xs text-ink/45">Example</span>
+          </div>
+          <div className="px-5 pt-5 pb-6">
+            <p className="font-display text-5xl font-medium tracking-[-0.04em] text-ink tabular">
+              Table {SAMPLE_TABLE.number}
+            </p>
+            <ul className="grid grid-cols-2 gap-px bg-line border border-line mt-5">
+              {SAMPLE_TABLE.seats.map((name, i) => (
+                <li key={name} className="bg-paper px-3 py-2.5 flex items-center gap-2 text-sm">
+                  <span className={`w-2 h-2 shrink-0 ${i === 0 ? 'bg-bloom' : 'bg-ink/25'}`} aria-hidden="true" />
+                  <span className={i === 0 ? 'font-medium text-ink' : 'text-ink/80'}>{name}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="font-mono text-xs text-ink/55 mt-5">You have in common</p>
+            <p className="text-sm text-ink mt-1">{SAMPLE_TABLE.shared.join(' · ')}</p>
+            <p className="font-mono text-xs text-ink/55 mt-4">Start with</p>
+            <p className="text-[15px] text-ink mt-1 leading-snug">“{SAMPLE_TABLE.starter}”</p>
+          </div>
+          <figcaption className="sr-only">
+            An example of the table card each guest sees on the night. The names are made up.
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* About + how it works */}
+      <section id="how-it-works" className="sheet border-t-0 scroll-mt-24">
+        <Crosshairs />
+        <div className="grid lg:grid-cols-2">
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
+            <h2 className="font-display text-3xl sm:text-[40px] font-medium leading-[1.06] text-ink max-w-md">
+              Real conversations deserve better than a two-line bio.
+            </h2>
+            <div className="space-y-4 mt-6 text-ink/75 leading-relaxed max-w-[62ch]">
+              <p>
+                {EVENT_NAME} brings together around {capacity} curious young adults (18+) for a phone-free dinner in a café. Instead of leaving you to wander the room wondering who to talk to, we seat you at a table of 4 with people who share your interests, mixing talkers and listeners so the conversation keeps going all evening.
+              </p>
+              <p>
+                Come to make friends, hear how other people see the world, or step a little outside your comfort zone. Every table gets conversation starters based on what its guests have in common, so nobody has to come up with the first question.
               </p>
             </div>
           </div>
-          <div className="md:col-span-8 space-y-4">
-            <span className="text-xs font-semibold uppercase tracking-widest text-aiesec-blue">
-              About the Experience
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-teal-deep">
-              Real conversations deserve better than a two-line bio.
-            </h2>
-            <p className="text-teal-deep/80 leading-relaxed">
-              <strong>Beyond the Bio</strong> brings together around 36 curious young adults (18+) for a phone-free dinner in a welcoming local café. Instead of leaving you to wander the room wondering who to talk to, we seat you at a table of 4 with people who share your interests, mixing talkers and listeners so the conversation flows all evening.
-            </p>
-            <p className="text-teal-deep/80 leading-relaxed">
-              Come to make friends, hear how other people see the world, or step a little outside your comfort zone. Every table gets conversation starters based on what its guests have in common, so nobody has to come up with the first question.
-            </p>
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 border-t lg:border-t-0 border-line">
+            <h2 className="font-display text-2xl font-medium text-ink">How we decide who sits together</h2>
+            <ol className="mt-6 border-t border-line">
+              {STEPS.map((step, i) => (
+                <li key={step.title} className="grid grid-cols-[36px_1fr] gap-3 py-5 border-b border-line">
+                  <span className="font-mono text-sm text-ink/45 tabular">{i + 1}</span>
+                  <div>
+                    <h3 className="text-[17px] font-medium text-ink tracking-[-0.02em]">{step.title}</h3>
+                    <p className="text-sm text-ink/70 mt-1 leading-relaxed">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* How Matching Works */}
-      <section id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="max-w-2xl mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-coffee-dark">
-            How Personality-Based Matching Works
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-teal-deep mt-2">
-            How we decide who sits together.
-          </h2>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-5">
-          {[
-            {
-              icon: Sparkles,
-              title: '1. Share Your Rhythm',
-              text: 'Answer 12 short personality questions (optional), tell us how you like to talk, and pick 3 interests.',
-            },
-            {
-              icon: Compass,
-              title: '2. Discover Your Card',
-              text: 'Get an illustrated profile card with your conversation strengths. If you skip the questions, your card is built from your interests.',
-            },
-            {
-              icon: MessageCircle,
-              title: '3. Get Seated',
-              text: 'We seat you with guests who speak a language you speak, based on interests, conversation style and goals, with a mix of talkers and listeners at every table.',
-            },
-            {
-              icon: HeartHandshake,
-              title: '4. Meet at Your Table',
-              text: 'On the day, see your table number, your tablemates’ names and your table’s conversation starters.',
-            },
-          ].map((step) => (
-            <div
-              key={step.title}
-              className="bg-cream-50 rounded-3xl p-6 border border-cream-300/80 shadow-card flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-11 h-11 rounded-2xl bg-sage-tint text-teal-deep flex items-center justify-center mb-4">
-                  <step.icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-serif text-xl font-semibold text-teal-deep mb-2">{step.title}</h3>
-                <p className="text-sm text-teal-deep/75 leading-relaxed">{step.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* What Participants Can Expect + Event Journey */}
-      <section className="bg-teal-deep text-cream-50 py-16 sm:py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12">
-          <div className="space-y-6">
-            <span className="text-xs font-semibold uppercase tracking-widest text-coffee-light">
-              What You Can Expect
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
+      {/* What to expect + the night itself */}
+      <section className="sheet border-t-0">
+        <Crosshairs />
+        <div className="grid lg:grid-cols-2">
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
+            <h2 className="font-display text-3xl sm:text-[40px] font-medium leading-[1.06] text-ink max-w-md">
               Made for people who don’t know anyone there yet.
             </h2>
-            <ul className="space-y-4 text-sm sm:text-base text-cream-100/85">
-              <li className="flex gap-3">
-                <span className="w-6 h-6 rounded-full bg-aiesec-blue/20 text-aiesec-blue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
-                  ✓
-                </span>
-                <span>
-                  <strong>No walking up to strangers:</strong> You get a table number and conversation starters.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="w-6 h-6 rounded-full bg-aiesec-blue/20 text-aiesec-blue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
-                  ✓
-                </span>
-                <span>
-                  <strong>You choose who to avoid:</strong> Ask not to sit with people you already know, or send organisers a private note about seating.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="w-6 h-6 rounded-full bg-aiesec-blue/20 text-aiesec-blue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
-                  ✓
-                </span>
-                <span>
-                  <strong>Your contacts stay private:</strong> We share contact details only when both of you opt in.
-                </span>
-              </li>
+            <ul className="mt-8 space-y-5">
+              {PROMISES.map(([lead, rest]) => (
+                <li key={lead} className="flex gap-3">
+                  <Check className="w-4 h-4 text-bloom shrink-0 mt-1" strokeWidth={2.25} />
+                  <p className="text-ink/75 leading-relaxed">
+                    <span className="font-medium text-ink">{lead}</span> {rest}
+                  </p>
+                </li>
+              ))}
             </ul>
           </div>
-
-          <div className="bg-teal-dark/70 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-5">
-            <h3 className="font-serif text-2xl font-semibold text-cream-50">On the Day</h3>
-            <div className="space-y-4">
-              {[
-                {
-                  badge: 'Arrive',
-                  name: 'Find Your Table',
-                  desc: 'Check in, put your phone away, and head to the table on your card.',
-                },
-                {
-                  badge: 'Dinner',
-                  name: 'Your Table of 4',
-                  desc: 'Share a meal with three guests matched on interests, with a mix of talkers and listeners.',
-                },
-                {
-                  badge: 'After',
-                  name: 'Stay in Touch',
-                  desc: 'Swap contacts only if both of you opt in.',
-                },
-              ].map((r) => (
-                <div key={r.badge} className="flex gap-4 items-start bg-white/5 rounded-2xl p-4">
-                  <span className="px-2.5 py-1 rounded-lg bg-coffee text-cream-50 text-xs font-semibold shrink-0">
-                    {r.badge}
-                  </span>
-                  <div>
-                    <h4 className="font-serif text-lg font-medium text-cream-50">{r.name}</h4>
-                    <p className="text-xs sm:text-sm text-cream-200/80 mt-0.5">{r.desc}</p>
-                  </div>
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 border-t lg:border-t-0 border-line">
+            <h2 className="font-display text-2xl font-medium text-ink">On the day</h2>
+            <dl className="mt-6 border-t border-line">
+              {ON_THE_DAY.map(([when, what]) => (
+                <div key={when} className="grid grid-cols-[88px_1fr] gap-3 py-5 border-b border-line">
+                  <dt className="font-mono text-sm text-bloom-dark">{when}</dt>
+                  <dd className="text-ink/75 leading-relaxed">{what}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* Event Information & About AIESEC */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 grid md:grid-cols-2 gap-8">
-        <div className="bg-cream-50 rounded-3xl p-7 border border-cream-300 shadow-card space-y-4">
-          <span className="text-xs font-semibold uppercase tracking-widest text-coffee-dark">
-            Event Information
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-teal-deep">
-            Café Logistics &amp; Capacity
-          </h2>
-          <div className="space-y-3 text-sm text-teal-deep/85 pt-2">
-            <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-coffee shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">{eventInfo?.venue_name || 'Configurable Venue'}</p>
-                <p className="text-teal-deep/70">{eventInfo?.venue_address || 'Configured by Organiser'}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-coffee shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">{eventInfo?.event_date || 'Date Configurable'}</p>
-                <p className="text-teal-deep/70">
-                  {eventInfo?.capacity || 36} seats · tables of 4
-                </p>
-              </div>
-            </div>
+      {/* About AIESEC + FAQ */}
+      <section className="sheet border-t-0">
+        <Crosshairs />
+        <div className="grid lg:grid-cols-[1fr_1.4fr]">
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
+            <h2 className="font-display text-2xl font-medium text-ink">Who’s hosting</h2>
+            <p className="text-ink/75 leading-relaxed mt-4 max-w-[60ch]">
+              AIESEC is a global, non-political, independent, not-for-profit organisation run by young people. It has been building leadership through cross-cultural exchange since 1948.
+            </p>
+            <p className="text-ink/75 leading-relaxed mt-4 max-w-[60ch]">
+              {EVENT_NAME} brings that exchange to a local café, where young adults from different backgrounds sit down to dinner and get to know each other.
+            </p>
           </div>
-          <p className="text-xs text-teal-deep/65 pt-2">
-            Organisers update these details here once they’re confirmed.
-          </p>
-        </div>
-
-        <div className="bg-sage-tint rounded-3xl p-7 border border-sage/30 space-y-4">
-          <span className="text-xs font-semibold uppercase tracking-widest text-aiesec-blue">
-            About AIESEC
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-teal-deep">
-            Connecting youth across cultures since 1948.
-          </h2>
-          <p className="text-sm text-teal-deep/80 leading-relaxed">
-            AIESEC is a global, non-political, independent, not-for-profit youth-run organisation dedicated to developing leadership potential through cross-cultural exchange and practical experiences.
-          </p>
-          <p className="text-sm text-teal-deep/80 leading-relaxed">
-            <strong>Beyond the Bio</strong> brings that exchange to a local café, where young adults from different backgrounds sit down to dinner and get to know each other.
-          </p>
-          <div className="flex items-center gap-2 text-xs font-semibold text-teal-deep pt-1">
-            <Globe className="w-4 h-4 text-aiesec-blue" /> Youth Leadership · Cultural Exchange · Friendship
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="text-center mb-10">
-          <span className="text-xs font-semibold uppercase tracking-widest text-coffee-dark">FAQ</span>
-          <h2 className="font-serif text-3xl font-semibold text-teal-deep mt-2">
-            Frequently Asked Questions
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx
-            return (
-              <div key={item.q} className="bg-cream-50 rounded-2xl border border-cream-300 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-teal-deep hover:bg-cream-100 transition-colors"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-teal-deep/80 leading-relaxed border-t border-cream-200 pt-3">
-                    {item.a}
+          <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 border-t lg:border-t-0 border-line">
+            <h2 className="font-display text-2xl font-medium text-ink">Questions</h2>
+            <div className="mt-6 border-t border-line">
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx
+                const panelId = `faq-${idx}`
+                return (
+                  <div key={item.q} className="border-b border-line">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      className="w-full py-4 text-left flex items-center justify-between gap-4 text-[15px] font-medium text-ink hover:text-bloom-dark transition-colors"
+                    >
+                      <span>{item.q}</span>
+                      {isOpen ? <Minus className="w-4 h-4 shrink-0" /> : <Plus className="w-4 h-4 shrink-0" />}
+                    </button>
+                    {isOpen && (
+                      <p id={panelId} className="pb-5 -mt-1 text-sm text-ink/70 leading-relaxed max-w-[65ch]">
+                        {item.a}
+                      </p>
+                    )}
                   </div>
-                )}
-              </div>
-            )
-          })}
+                )
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Registration CTA + Privacy & Code of Conduct Summary */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
-        <div className="bg-cream-50 rounded-[32px] border border-cream-300 p-8 sm:p-12 shadow-cafe text-center space-y-6">
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-teal-deep">
+      {/* Closing call, back over the meadow */}
+      <section className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-16 sm:py-24 flex justify-center">
+        <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
+        <div className="relative w-full max-w-xl bg-paper border border-line shadow-cafe px-6 sm:px-10 py-10 text-center">
+          <Crosshairs className="text-paper/80" />
+          <h2 className="font-display text-3xl sm:text-4xl font-medium leading-[1.08] text-ink">
             Ready to pull up a chair?
           </h2>
-          <p className="text-teal-deep/80 max-w-xl mx-auto">
-            Reserve your spot, share your conversation style, and discover your café profile in under five minutes.
+          <p className="text-ink/70 mt-4 max-w-md mx-auto">
+            Register, tell us how you like to talk, and get your profile card. It takes about five minutes.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <Link
-              to={primaryCtaTarget}
-              className="inline-flex items-center justify-center gap-2 bg-aiesec-blue text-white font-semibold px-7 py-3.5 rounded-2xl hover:bg-aiesec-dark transition-colors shadow-sm"
-            >
+          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-7">
+            <Link to={primaryCtaTarget} className="btn-primary px-5 py-3">
               Discover Your Personality
-              <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              to="/privacy"
-              className="inline-flex items-center justify-center gap-2 bg-cream-100 text-teal-deep font-semibold px-6 py-3.5 rounded-2xl border border-cream-300 hover:bg-cream-200 transition-colors"
-            >
-              Read Privacy Notice &amp; Code of Conduct
+            <Link to="/privacy" className="btn-ghost px-5 py-3">
+              Privacy &amp; Code of Conduct
             </Link>
           </div>
-          <p className="text-xs text-teal-deep/65 max-w-2xl mx-auto">
-            Your raw questionnaire answers are scheduled for deletion after{' '}
-            {eventInfo?.raw_response_retention_days || 30} days. You can skip the personality questions, change what you share or delete your registration at any time.
+          <p className="text-xs text-ink/60 mt-6 max-w-md mx-auto leading-relaxed">
+            Your raw questionnaire answers are scheduled for deletion after {eventInfo.raw_response_retention_days || 30} days. You can skip the personality questions, change what you share or delete your registration at any time.
           </p>
         </div>
       </section>

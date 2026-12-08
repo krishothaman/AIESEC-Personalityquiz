@@ -249,7 +249,7 @@ export function AdminMatchingPage() {
   return (
     <div className="space-y-6">
       {/* Round Selector + Create New Round */}
-      <div className="bg-cream-50 border border-cream-300 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-paper border border-line rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {rounds.map((r) => (
             <button
@@ -258,8 +258,8 @@ export function AdminMatchingPage() {
               onClick={() => setSelectedRoundId(r.id)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                 r.id === selectedRoundId
-                  ? 'bg-teal-deep text-cream-50 border-teal-deep'
-                  : 'bg-white text-teal-deep border-cream-300 hover:bg-cream-100'
+                  ? 'bg-ink text-paper border-ink'
+                  : 'bg-white text-ink border-line hover:bg-paper-2'
               }`}
             >
               R{r.round_number}: {r.name}{' '}
@@ -274,7 +274,7 @@ export function AdminMatchingPage() {
             value={newRoundName}
             onChange={(e) => setNewRoundName(e.target.value)}
             placeholder="New round name…"
-            className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+            className="px-3 py-2 rounded-xl border border-line bg-white"
           />
           <input
             type="number"
@@ -283,9 +283,9 @@ export function AdminMatchingPage() {
             value={newRoundCap}
             onChange={(e) => setNewRoundCap(Number(e.target.value))}
             title="Table capacity"
-            className="w-16 px-2.5 py-2 rounded-xl border border-cream-300 bg-white"
+            className="w-16 px-2.5 py-2 rounded-xl border border-line bg-white"
           />
-          <button type="submit" className="inline-flex items-center gap-1 bg-coffee text-white px-3 py-2 rounded-xl font-semibold">
+          <button type="submit" className="inline-flex items-center gap-1 bg-bloom text-white px-3 py-2 rounded-xl font-semibold">
             <Plus className="w-3.5 h-3.5" /> Add Round
           </button>
         </form>
@@ -294,12 +294,12 @@ export function AdminMatchingPage() {
       {/* Weights & Round Controls */}
       {currentRound && (
         <div className="grid lg:grid-cols-12 gap-6">
-          <form onSubmit={saveRoundSettings} className="lg:col-span-5 bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-4">
+          <form onSubmit={saveRoundSettings} className="lg:col-span-5 bg-paper border border-line rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-xl font-semibold text-teal-deep">Compatibility Weights</h2>
+              <h2 className="font-display text-xl font-medium text-ink">Compatibility Weights</h2>
               <span
                 className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                  Math.abs(weightSum - 100) < 0.01 ? 'bg-sage-tint text-teal-deep' : 'bg-red-100 text-red-800'
+                  Math.abs(weightSum - 100) < 0.01 ? 'bg-moss-tint text-ink' : 'bg-red-100 text-red-800'
                 }`}
               >
                 Total: {weightSum}%
@@ -319,19 +319,19 @@ export function AdminMatchingPage() {
                   step={5}
                   value={weights[key]}
                   onChange={(e) => setWeights((w) => ({ ...w, [key]: Number(e.target.value) }))}
-                  className="w-full accent-teal-deep"
+                  className="w-full accent-ink"
                 />
               </div>
             ))}
 
-            <div className="pt-2 border-t border-cream-200 grid grid-cols-2 gap-3 text-xs">
+            <div className="pt-2 border-t border-mist grid grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="block font-semibold mb-1">Round Name</label>
                 <input
                   type="text"
                   value={roundEdit.name}
                   onChange={(e) => setRoundEdit((r) => ({ ...r, name: e.target.value }))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-cream-300 bg-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-line bg-white"
                 />
               </div>
               <div>
@@ -342,7 +342,7 @@ export function AdminMatchingPage() {
                   max={8}
                   value={roundEdit.table_capacity}
                   onChange={(e) => setRoundEdit((r) => ({ ...r, table_capacity: Number(e.target.value) }))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-cream-300 bg-white"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-line bg-white"
                 />
               </div>
             </div>
@@ -359,26 +359,26 @@ export function AdminMatchingPage() {
             <button
               type="submit"
               disabled={currentRound.status !== 'draft'}
-              className="w-full py-2 rounded-xl border border-cream-300 bg-white text-xs font-semibold hover:bg-cream-100 disabled:opacity-40"
+              className="w-full py-2 rounded-xl border border-line bg-white text-xs font-semibold hover:bg-paper-2 disabled:opacity-40"
             >
               Save Round Configuration
             </button>
           </form>
 
-          <div className="lg:col-span-7 bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-5">
+          <div className="lg:col-span-7 bg-paper border border-line rounded-3xl p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-teal-deep">
+                <h2 className="font-display text-xl font-medium text-ink">
                   Round {currentRound.round_number} Actions ({currentRound.status.toUpperCase()})
                 </h2>
-                <p className="text-xs text-teal-deep/70">
+                <p className="text-xs text-ink/70">
                   Locked and published rounds cannot be silently overwritten.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={exportTablesCsv}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-cream-300 bg-white hover:bg-cream-100"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-paper-2"
               >
                 <Download className="w-3.5 h-3.5" /> Tables CSV
               </button>
@@ -388,7 +388,7 @@ export function AdminMatchingPage() {
               <button
                 type="button"
                 onClick={() => runGenerate(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-cream-300 hover:bg-cream-100"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-line hover:bg-paper-2"
               >
                 <Eye className="w-4 h-4" /> Preview Matches
               </button>
@@ -396,7 +396,7 @@ export function AdminMatchingPage() {
                 type="button"
                 disabled={currentRound.status !== 'draft'}
                 onClick={() => runGenerate(false)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-deep text-cream-50 hover:bg-teal-soft disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink font-mono text-[13px] font-medium text-paper hover:bg-ink-soft disabled:opacity-40"
               >
                 <Play className="w-4 h-4" /> {matches.length ? 'Regenerate Draft' : 'Generate Matches'}
               </button>
@@ -404,7 +404,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('lock')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-coffee text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bloom text-white"
                 >
                   <Lock className="w-4 h-4" /> Lock Matches
                 </button>
@@ -413,7 +413,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('publish')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-aiesec-blue text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bloom-dark text-white"
                 >
                   <Send className="w-4 h-4" /> Publish to Participants
                 </button>
@@ -422,7 +422,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('unpublish')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-cream-300 text-coffee-dark"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-line text-bloom-dark"
                 >
                   <Unlock className="w-4 h-4" /> Return to Draft
                 </button>
@@ -430,7 +430,7 @@ export function AdminMatchingPage() {
             </div>
 
             {message && (
-              <div className="text-xs bg-sage-tint border border-sage/30 text-teal-deep rounded-xl px-4 py-2.5 font-medium">
+              <div className="text-xs bg-moss-tint border border-moss/30 text-ink rounded-xl px-4 py-2.5 font-medium">
                 {message}
               </div>
             )}
@@ -442,16 +442,16 @@ export function AdminMatchingPage() {
 
             {/* Manual Swap */}
             {currentRound.status === 'draft' && matches.length >= 2 && (
-              <form onSubmit={handleSwap} className="pt-3 border-t border-cream-200 space-y-2">
-                <p className="text-xs font-bold text-teal-deep flex items-center gap-1.5">
-                  <ArrowLeftRight className="w-3.5 h-3.5 text-coffee" /> Manual Constraint-Checked Swap
+              <form onSubmit={handleSwap} className="pt-3 border-t border-mist space-y-2">
+                <p className="text-xs font-bold text-ink flex items-center gap-1.5">
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-bloom" /> Manual Constraint-Checked Swap
                 </p>
                 <div className="grid sm:grid-cols-3 gap-2 text-xs">
                   <select
                     required
                     value={swapA}
                     onChange={(e) => setSwapA(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+                    className="px-3 py-2 rounded-xl border border-line bg-white"
                   >
                     <option value="">Participant 1…</option>
                     {allAssignedMembers.map((m) => (
@@ -464,7 +464,7 @@ export function AdminMatchingPage() {
                     required
                     value={swapB}
                     onChange={(e) => setSwapB(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+                    className="px-3 py-2 rounded-xl border border-line bg-white"
                   >
                     <option value="">Participant 2…</option>
                     {allAssignedMembers.map((m) => (
@@ -473,7 +473,7 @@ export function AdminMatchingPage() {
                       </option>
                     ))}
                   </select>
-                  <button type="submit" className="bg-teal-deep text-cream-50 rounded-xl px-4 py-2 font-semibold">
+                  <button type="submit" className="bg-ink font-mono text-[13px] font-medium text-paper rounded-xl px-4 py-2">
                     Swap Pairings
                   </button>
                 </div>
@@ -486,7 +486,7 @@ export function AdminMatchingPage() {
       {/* Unmatched Participants + Odd-Attendance Triad Approval */}
       {unmatched.length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6 space-y-3">
-          <h3 className="font-serif text-lg font-semibold text-amber-950">
+          <h3 className="font-display text-lg font-medium text-amber-950">
             Unseated Participants ({unmatched.length})
           </h3>
           <ul className="space-y-1.5 text-xs text-amber-950">
@@ -535,9 +535,9 @@ export function AdminMatchingPage() {
       )}
 
       {/* Matches List */}
-      <div className="bg-cream-50 border border-cream-300 rounded-3xl overflow-x-auto shadow-card">
+      <div className="bg-paper border border-line rounded-3xl overflow-x-auto shadow-card">
         <table className="w-full text-left text-xs">
-          <thead className="bg-cream-200/70 text-teal-deep uppercase tracking-wider">
+          <thead className="bg-mist/70 text-ink/70 font-mono font-normal">
             <tr>
               <th className="px-4 py-3">Table</th>
               <th className="px-4 py-3">Participants</th>
@@ -546,23 +546,23 @@ export function AdminMatchingPage() {
               <th className="px-4 py-3 text-right">Breakdown</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-cream-200">
+          <tbody className="divide-y divide-mist">
             {(previewMatches || matches).map((m, idx) => (
               <tr key={m.id || idx} className="hover:bg-white/60">
-                <td className="px-4 py-3 font-bold text-teal-deep">
+                <td className="px-4 py-3 font-bold text-ink">
                   {m.table_label || `Table ${m.table_number}`}
                 </td>
                 <td className="px-4 py-3 font-medium">
                   {(m.members || []).map((mem) => `${mem.participant_code} (${mem.preferred_name})`).join(' ↔ ') ||
                     `${(m as unknown as { member_ids?: string[] }).member_ids?.length || 2} participants`}
                 </td>
-                <td className="px-4 py-3 font-bold text-aiesec-blue">{m.compatibility_score}%</td>
-                <td className="px-4 py-3 text-teal-deep/80 max-w-md">{m.explanation_template}</td>
+                <td className="px-4 py-3 font-bold text-bloom-dark">{m.compatibility_score}%</td>
+                <td className="px-4 py-3 text-ink/80 max-w-md">{m.explanation_template}</td>
                 <td className="px-4 py-3 text-right">
                   <button
                     type="button"
                     onClick={() => setInspectedMatch(m)}
-                    className="inline-flex items-center gap-1 text-teal-deep font-semibold hover:underline"
+                    className="inline-flex items-center gap-1 text-ink font-semibold hover:underline"
                   >
                     <RefreshCw className="w-3 h-3" /> Inspect
                   </button>
@@ -574,16 +574,16 @@ export function AdminMatchingPage() {
       </div>
 
       {inspectedMatch && (
-        <div className="bg-cream-50 border-2 border-teal-deep/20 rounded-3xl p-6 space-y-2 text-xs">
+        <div className="bg-paper border-2 border-ink/20 rounded-3xl p-6 space-y-2 text-xs">
           <div className="flex justify-between items-center">
-            <h3 className="font-serif text-lg font-semibold text-teal-deep">
+            <h3 className="font-display text-lg font-medium text-ink">
               Compatibility Breakdown — {inspectedMatch.table_label || `Table ${inspectedMatch.table_number}`} ({inspectedMatch.compatibility_score}%)
             </h3>
             <button type="button" onClick={() => setInspectedMatch(null)} className="underline font-semibold">
               Close
             </button>
           </div>
-          <pre className="bg-white border border-cream-300 rounded-2xl p-4 overflow-x-auto text-[11px]">
+          <pre className="bg-white border border-line rounded-2xl p-4 overflow-x-auto text-[11px]">
             {JSON.stringify(inspectedMatch.score_breakdown, null, 2)}
           </pre>
         </div>

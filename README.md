@@ -1,6 +1,6 @@
-# Beyond the Bio — An AIESEC Experience
+# Four of a Kind — An AIESEC Experience
 
-Welcome to **Beyond the Bio**! This guide explains what the project is, the theory and math behind how it matches people, and how to set it up on your computer step by step—even if this is your first full-stack project.
+Welcome to **Four of a Kind**! This guide explains what the project is, the theory and math behind how it matches people, and how to set it up on your computer step by step—even if this is your first full-stack project.
 
 > **Branch `fixed-tables-36`:** this branch adapts the app to a **36-guest dinner with fixed tables of 4** (no rotating rounds). See [Fixed dinner seating](#fixed-dinner-seating-branch-fixed-tables-36) below.
 
@@ -8,7 +8,7 @@ Welcome to **Beyond the Bio**! This guide explains what the project is, the theo
 
 ## 1. What Is This Project?
 
-**Beyond the Bio** is a web application built for an AIESEC café-based social networking event for about **60 adults (18+)**.
+**Four of a Kind** is a web application built for an AIESEC café-based social networking event for about **60 adults (18+)**.
 
 Instead of asking guests to awkwardly mingle or write short dating-style bios, participants:
 1. **Register** online and choose their preferred conversation languages and privacy consents.
@@ -206,6 +206,7 @@ Open **http://localhost:5173** in your browser! On the Sign-In page (`/auth`), y
    3. `003_seed_reference_data.sql`
    4. `004_fixed_dinner_tables.sql`
    5. `005_service_role_grants.sql` (without it the backend gets "permission denied" on new projects)
+   6. `006_rename_four_of_a_kind.sql` (renames the event to Four of a Kind)
 3. Go to **Project Settings → API** and copy:
    - **Project URL** (`SUPABASE_URL`)
    - **anon public key** (`VITE_SUPABASE_ANON_KEY` — safe for frontend)

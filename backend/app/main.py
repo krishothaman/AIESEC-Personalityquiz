@@ -38,7 +38,7 @@ class SecurityHeadersMiddleware:
 
 
 app = FastAPI(
-    title="Beyond the Bio — An AIESEC Experience API",
+    title="Four of a Kind — An AIESEC Dinner API",
     version="1.0.0",
     docs_url="/api/docs" if settings.app_env != "production" else None,
     redoc_url=None,

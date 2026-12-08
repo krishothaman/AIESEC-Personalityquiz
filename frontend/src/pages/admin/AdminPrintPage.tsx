@@ -50,7 +50,7 @@ export function AdminPrintPage() {
         <select
           value={roundId}
           onChange={(e) => setRoundId(e.target.value)}
-          className="px-3.5 py-2 rounded-xl border border-cream-300 bg-white text-sm font-medium"
+          className="px-3.5 py-2 rounded-xl border border-line bg-white text-sm font-medium"
         >
           {rounds.map((r) => (
             <option key={r.id} value={r.id}>
@@ -61,41 +61,41 @@ export function AdminPrintPage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 bg-teal-deep text-cream-50 text-xs font-semibold px-5 py-2.5 rounded-xl"
+          className="inline-flex items-center gap-2 bg-ink font-mono text-[13px] font-medium text-paper px-5 py-2.5 rounded-xl"
         >
           <Printer className="w-4 h-4" /> Print Table &amp; Personality Cards
         </button>
       </div>
 
       <section className="space-y-4">
-        <h2 className="font-serif text-2xl font-semibold text-teal-deep">Table Assignments</h2>
+        <h2 className="font-display text-2xl font-medium text-ink">Table Assignments</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {matches.map((m) => (
-            <div key={m.id} className="bg-white border-2 border-teal-deep/30 rounded-2xl p-5 break-inside-avoid">
-              <p className="text-xs font-bold uppercase tracking-widest text-coffee-dark">
+            <div key={m.id} className="bg-white border-2 border-ink/30 rounded-2xl p-5 break-inside-avoid">
+              <p className="text-xs font-mono text-bloom-dark">
                 {m.table_label || `Table ${m.table_number}`}
               </p>
-              <p className="font-serif text-xl font-semibold text-teal-deep mt-1">
+              <p className="font-display text-xl font-medium text-ink mt-1">
                 {m.members.map((x) => `${x.preferred_name} (${x.participant_code})`).join(' · ')}
               </p>
-              <p className="text-xs text-teal-deep/75 mt-2">{m.explanation_template}</p>
+              <p className="text-xs text-ink/75 mt-2">{m.explanation_template}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="space-y-4 pt-6 border-t border-cream-300">
-        <h2 className="font-serif text-2xl font-semibold text-teal-deep">Participant Name &amp; Profile Cards</h2>
+      <section className="space-y-4 pt-6 border-t border-line">
+        <h2 className="font-display text-2xl font-medium text-ink">Participant Name &amp; Profile Cards</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {participants.map((p) => (
-            <div key={p.participant_code} className="bg-cream-50 border border-cream-300 rounded-2xl p-5 break-inside-avoid">
-              <div className="flex justify-between items-center text-xs font-bold text-coffee-dark">
-                <span>BEYOND THE BIO</span>
+            <div key={p.participant_code} className="bg-paper border border-line rounded-2xl p-5 break-inside-avoid">
+              <div className="flex justify-between items-center text-xs font-bold text-bloom-dark">
+                <span>Four of a Kind</span>
                 <span>{p.participant_code}</span>
               </div>
-              <p className="font-serif text-2xl font-semibold text-teal-deep mt-2">{p.preferred_name}</p>
-              <p className="text-xs font-semibold text-aiesec-blue mt-0.5">{p.archetype || 'Interests-First Profile'}</p>
-              <p className="text-[11px] text-teal-deep/75 mt-2">{p.interests.join(' · ')}</p>
+              <p className="font-display text-2xl font-medium text-ink mt-2">{p.preferred_name}</p>
+              <p className="text-xs font-semibold text-bloom-dark mt-0.5">{p.archetype || 'Interests-First Profile'}</p>
+              <p className="text-[11px] text-ink/75 mt-2">{p.interests.join(' · ')}</p>
             </div>
           ))}
         </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ARCHETYPE_NAMES, LIKERT_OPTIONS, MINI_IPIP_QUESTIONS } from '../constants'
 
-describe('Beyond the Bio frontend constants', () => {
+describe('Four of a Kind frontend constants', () => {
   it('contains all 12 Mini-IPIP items in exact order without trait labels', () => {
     expect(MINI_IPIP_QUESTIONS).toHaveLength(12)
     expect(MINI_IPIP_QUESTIONS[0]).toEqual({ id: 'q1', text: 'Am the life of the party.' })

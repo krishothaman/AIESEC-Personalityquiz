@@ -122,22 +122,22 @@ export function AdminParticipantsPage() {
   return (
     <div className="space-y-8">
       {/* Toolbar */}
-      <div className="bg-cream-50 border border-cream-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-paper border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-coffee absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-bloom absolute left-3 top-2.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search code, name, email…"
-              className="pl-9 pr-3 py-2 rounded-xl border border-cream-300 bg-white text-xs w-64"
+              className="pl-9 pr-3 py-2 rounded-xl border border-line bg-white text-xs w-64"
             />
           </div>
           <select
             value={checkedFilter}
             onChange={(e) => setCheckedFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-cream-300 bg-white text-xs font-medium"
+            className="px-3 py-2 rounded-xl border border-line bg-white text-xs font-medium"
           >
             <option value="all">All Attendance</option>
             <option value="yes">Checked-In Only</option>
@@ -148,16 +148,16 @@ export function AdminParticipantsPage() {
         <button
           type="button"
           onClick={downloadCsv}
-          className="inline-flex items-center gap-1.5 bg-teal-deep text-cream-50 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-teal-soft"
+          className="inline-flex items-center gap-1.5 bg-ink font-mono text-[13px] font-medium text-paper px-4 py-2 rounded-xl hover:bg-ink-soft"
         >
           <Download className="w-4 h-4" /> Export CSV
         </button>
       </div>
 
       {/* Table */}
-      <div className="bg-cream-50 border border-cream-300 rounded-3xl overflow-x-auto shadow-card">
+      <div className="bg-paper border border-line rounded-3xl overflow-x-auto shadow-card">
         <table className="w-full text-left text-xs">
-          <thead className="bg-cream-200/70 text-teal-deep uppercase tracking-wider">
+          <thead className="bg-mist/70 text-ink/70 font-mono font-normal">
             <tr>
               <th className="px-4 py-3">Code</th>
               <th className="px-4 py-3">Participant</th>
@@ -167,13 +167,13 @@ export function AdminParticipantsPage() {
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-cream-200">
+          <tbody className="divide-y divide-mist">
             {participants.map((p) => (
               <tr key={p.id} className="hover:bg-white/60">
-                <td className="px-4 py-3 font-bold text-teal-deep">{p.participant_code}</td>
+                <td className="px-4 py-3 font-bold text-ink">{p.participant_code}</td>
                 <td className="px-4 py-3">
-                  <div className="font-semibold text-teal-deep">{p.preferred_name}</div>
-                  <div className="text-[11px] text-teal-deep/65">{p.full_name} · {p.email}</div>
+                  <div className="font-semibold text-ink">{p.preferred_name}</div>
+                  <div className="text-[11px] text-ink/65">{p.full_name} · {p.email}</div>
                 </td>
                 <td className="px-4 py-3">{p.preferred_languages.join(', ')}</td>
                 <td className="px-4 py-3">
@@ -182,8 +182,8 @@ export function AdminParticipantsPage() {
                       p.status === 'withdrawn'
                         ? 'bg-red-100 text-red-800'
                         : p.checked_in
-                        ? 'bg-sage-tint text-teal-deep'
-                        : 'bg-cream-200 text-coffee-dark'
+                        ? 'bg-moss-tint text-ink'
+                        : 'bg-mist text-bloom-dark'
                     }`}
                   >
                     {p.status === 'withdrawn' ? 'Withdrawn' : p.checked_in ? 'Checked In' : p.status}
@@ -193,7 +193,7 @@ export function AdminParticipantsPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(p)}
-                    className="text-aiesec-blue font-semibold hover:underline"
+                    className="text-bloom-dark font-semibold hover:underline"
                   >
                     {p.questionnaire_complete ? 'Inspect Profile' : 'Incomplete'}
                   </button>
@@ -208,14 +208,14 @@ export function AdminParticipantsPage() {
                     type="button"
                     onClick={() => toggleCheckIn(p)}
                     disabled={p.status === 'withdrawn'}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-cream-300 font-semibold hover:bg-sage-tint disabled:opacity-40"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-line font-semibold hover:bg-moss-tint disabled:opacity-40"
                   >
                     <UserCheck className="w-3.5 h-3.5" /> {p.checked_in ? 'Uncheck' : 'Check In'}
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleWithdraw(p)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-cream-300 font-semibold hover:bg-cream-200"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-line font-semibold hover:bg-mist"
                   >
                     <UserX className="w-3.5 h-3.5" /> {p.status === 'withdrawn' ? 'Restore' : 'Withdraw'}
                   </button>
@@ -236,19 +236,19 @@ export function AdminParticipantsPage() {
 
       {/* Selected Profile Drawer */}
       {selected && (
-        <div className="bg-cream-50 border-2 border-teal-deep/20 rounded-3xl p-6 space-y-2 text-sm">
+        <div className="bg-paper border-2 border-ink/20 rounded-3xl p-6 space-y-2 text-sm">
           <div className="flex justify-between items-center">
-            <h3 className="font-serif text-xl font-semibold text-teal-deep">
+            <h3 className="font-display text-xl font-medium text-ink">
               {selected.participant_code} — {selected.full_name} ({selected.preferred_name})
             </h3>
             <button type="button" onClick={() => setSelected(null)} className="text-xs font-semibold underline">
               Close
             </button>
           </div>
-          <p className="text-xs text-teal-deep/80">
+          <p className="text-xs text-ink/80">
             Organisation: {selected.organisation || '—'} · Archetype: {selected.archetype || 'Opted Out / Pending'}
           </p>
-          <p className="text-xs text-teal-deep/80">Interests: {selected.interests.join(', ') || 'None yet'}</p>
+          <p className="text-xs text-ink/80">Interests: {selected.interests.join(', ') || 'None yet'}</p>
           {selected.preferences?.private_organiser_note && (
             <p className="text-xs bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-950">
               <strong>Private Pairing Note:</strong> {selected.preferences.private_organiser_note}
@@ -258,16 +258,16 @@ export function AdminParticipantsPage() {
       )}
 
       {/* Do-Not-Pair Exclusions */}
-      <div className="bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-4">
-        <h2 className="font-serif text-xl font-semibold text-teal-deep flex items-center gap-2">
-          <Ban className="w-5 h-5 text-coffee" /> Do-Not-Pair Exclusions
+      <div className="bg-paper border border-line rounded-3xl p-6 space-y-4">
+        <h2 className="font-display text-xl font-medium text-ink flex items-center gap-2">
+          <Ban className="w-5 h-5 text-bloom" /> Do-Not-Pair Exclusions
         </h2>
         <form onSubmit={addExclusion} className="grid sm:grid-cols-4 gap-3 text-xs">
           <select
             required
             value={exclA}
             onChange={(e) => setExclA(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+            className="px-3 py-2 rounded-xl border border-line bg-white"
           >
             <option value="">Participant A…</option>
             {participants.map((p) => (
@@ -280,7 +280,7 @@ export function AdminParticipantsPage() {
             required
             value={exclB}
             onChange={(e) => setExclB(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+            className="px-3 py-2 rounded-xl border border-line bg-white"
           >
             <option value="">Participant B…</option>
             {participants.map((p) => (
@@ -294,9 +294,9 @@ export function AdminParticipantsPage() {
             value={exclReason}
             onChange={(e) => setExclReason(e.target.value)}
             placeholder="Reason (optional)"
-            className="px-3 py-2 rounded-xl border border-cream-300 bg-white"
+            className="px-3 py-2 rounded-xl border border-line bg-white"
           />
-          <button type="submit" className="bg-teal-deep text-cream-50 font-semibold rounded-xl px-4 py-2">
+          <button type="submit" className="bg-ink font-mono text-[13px] font-medium text-paper rounded-xl px-4 py-2">
             Add Exclusion
           </button>
         </form>
@@ -304,7 +304,7 @@ export function AdminParticipantsPage() {
 
         <div className="space-y-2 text-xs">
           {exclusions.map((ex) => (
-            <div key={ex.id} className="flex items-center justify-between bg-white border border-cream-300 rounded-xl px-4 py-2.5">
+            <div key={ex.id} className="flex items-center justify-between bg-white border border-line rounded-xl px-4 py-2.5">
               <span>
                 <strong>{byId[ex.participant_a_id]?.participant_code || ex.participant_a_id}</strong> ↔{' '}
                 <strong>{byId[ex.participant_b_id]?.participant_code || ex.participant_b_id}</strong>

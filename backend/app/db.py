@@ -415,7 +415,7 @@ class SqliteRepository:
                 (
                     ev_id,
                     "beyond-the-bio",
-                    "Beyond the Bio",
+                    "Four of a Kind",
                     "An AIESEC Experience",
                     "Strangers today. Stories tomorrow.",
                     "36 people. 9 tables. Conversations beyond the ordinary.",

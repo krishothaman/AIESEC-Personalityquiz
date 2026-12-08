@@ -1,44 +1,55 @@
 import { Link } from 'react-router-dom'
-import { Coffee } from 'lucide-react'
+import { EVENT_NAME, Mark } from '../brand/Brand'
 
+// The footer sits straight on the meadow, below the sheet, in pale text over a dark scrim.
 export function Footer() {
   return (
-    <footer className="bg-teal-deep text-cream-100 mt-20 no-print">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-8 md:grid-cols-3">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <Coffee className="w-5 h-5 text-coffee-light" />
-            <span className="font-serif text-lg font-semibold">Beyond the Bio</span>
+    <footer className="relative mt-10 no-print text-paper/85">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#0e110e]/80 pointer-events-none" />
+      <div className="relative w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-10 pt-10 pb-8 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="max-w-sm">
+          <div className="flex items-center gap-2.5 mb-3">
+            <Mark className="w-6 h-6" inverted />
+            <span className="font-display text-[17px] font-medium tracking-[-0.03em] text-paper">{EVENT_NAME}</span>
           </div>
-          <p className="text-sm text-cream-200/80 leading-relaxed">
-            An AIESEC café dinner for making friends, cultural exchange and personal growth.
-            Not a dating event.
+          <p className="text-sm leading-relaxed text-paper/75">
+            An AIESEC dinner for making friends, cultural exchange and personal growth. Not a dating event.
           </p>
         </div>
 
         <div>
-          <h3 className="font-serif text-base font-semibold mb-3 text-cream-50">Experience</h3>
-          <ul className="space-y-2 text-sm text-cream-200/80">
-            <li><Link to="/#how-it-works" className="hover:text-white">How It Works</Link></li>
-            <li><Link to="/auth" className="hover:text-white">Register &amp; Discover Profile</Link></li>
-            <li><Link to="/dashboard" className="hover:text-white">Participant Dashboard</Link></li>
-            <li><Link to="/feedback" className="hover:text-white">Post-Event Feedback</Link></li>
+          <h3 className="font-mono text-xs text-paper/60 mb-3">Experience</h3>
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/#how-it-works" className="hover:text-paper hover:underline">How It Works</Link></li>
+            <li><Link to="/auth" className="hover:text-paper hover:underline">Register</Link></li>
+            <li><Link to="/dashboard" className="hover:text-paper hover:underline">Guest Dashboard</Link></li>
+            <li><Link to="/feedback" className="hover:text-paper hover:underline">Feedback After the Event</Link></li>
           </ul>
         </div>
 
         <div>
-          <h3 className="font-serif text-base font-semibold mb-3 text-cream-50">Trust &amp; Privacy</h3>
-          <ul className="space-y-2 text-sm text-cream-200/80">
-            <li><Link to="/privacy" className="hover:text-white">Privacy Notice</Link></li>
-            <li><Link to="/privacy#conduct" className="hover:text-white">Event Code of Conduct</Link></li>
-            <li className="text-xs text-cream-200/60 pt-2">
-              Mini-IPIP items sourced from the public-domain International Personality Item Pool (IPIP). Event archetypes are playful conversation guides, not psychological diagnoses.
-            </li>
+          <h3 className="font-mono text-xs text-paper/60 mb-3">Trust &amp; Privacy</h3>
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/privacy" className="hover:text-paper hover:underline">Privacy Notice</Link></li>
+            <li><Link to="/privacy#conduct" className="hover:text-paper hover:underline">Code of Conduct</Link></li>
           </ul>
+          <p className="text-xs text-paper/60 leading-relaxed mt-4">
+            Questions come from the public-domain International Personality Item Pool (IPIP). Profiles are conversation guides, not psychological diagnoses.
+          </p>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-cream-200/60">
-        Beyond the Bio · Organised by AIESEC · Adults 18+ Social Networking Event
+      <div className="relative w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-10 pb-6">
+        <div className="border-t border-paper/15 pt-4 font-mono text-[11px] text-paper/55 flex flex-wrap gap-x-4 gap-y-1">
+          <span>{EVENT_NAME}</span>
+          <span>Organised by AIESEC</span>
+          <span>Adults 18+</span>
+          <span>
+            Photo:{' '}
+            <a href="https://unsplash.com/photos/purple-loosestrife-and-wildflowers-4IqTki_q8KI" className="underline hover:text-paper" target="_blank" rel="noreferrer">
+              Unsplash
+            </a>
+          </span>
+        </div>
       </div>
     </footer>
   )

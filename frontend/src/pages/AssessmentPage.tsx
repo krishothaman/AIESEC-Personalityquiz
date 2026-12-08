@@ -221,8 +221,8 @@ export function AssessmentPage() {
             onClick={() => setSection('personality')}
             className={`px-3.5 py-1.5 rounded-full border ${
               section === 'personality'
-                ? 'bg-teal-deep text-cream-50 border-teal-deep'
-                : 'bg-cream-50 text-teal-deep/70 border-cream-300'
+                ? 'bg-ink text-paper border-ink'
+                : 'bg-paper text-ink/70 border-line'
             }`}
           >
             1. Personality Reflection
@@ -233,8 +233,8 @@ export function AssessmentPage() {
           onClick={() => setSection('preferences')}
           className={`px-3.5 py-1.5 rounded-full border ${
             section === 'preferences'
-              ? 'bg-teal-deep text-cream-50 border-teal-deep'
-              : 'bg-cream-50 text-teal-deep/70 border-cream-300'
+              ? 'bg-ink text-paper border-ink'
+              : 'bg-paper text-ink/70 border-line'
           }`}
         >
           {needsPersonality ? '2.' : '1.'} Social Preferences
@@ -244,8 +244,8 @@ export function AssessmentPage() {
           onClick={() => setSection('interests')}
           className={`px-3.5 py-1.5 rounded-full border ${
             section === 'interests'
-              ? 'bg-teal-deep text-cream-50 border-teal-deep'
-              : 'bg-cream-50 text-teal-deep/70 border-cream-300'
+              ? 'bg-ink text-paper border-ink'
+              : 'bg-paper text-ink/70 border-line'
           }`}
         >
           {needsPersonality ? '3.' : '2.'} Three Interests
@@ -254,15 +254,15 @@ export function AssessmentPage() {
 
       {/* SECTION 1: MINI-IPIP ONE QUESTION AT A TIME */}
       {section === 'personality' && needsPersonality && (
-        <div className="bg-cream-50 border border-cream-300 rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6">
+        <div className="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6">
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-coffee-dark">
+            <div className="flex items-center justify-between text-xs font-semibold text-bloom-dark">
               <span>Question {qIndex + 1} of {MINI_IPIP_QUESTIONS.length}</span>
               <span>{Math.round(((qIndex + 1) / MINI_IPIP_QUESTIONS.length) * 100)}%</span>
             </div>
-            <div className="h-2 rounded-full bg-cream-200 overflow-hidden" role="progressbar" aria-valuenow={qIndex + 1} aria-valuemin={1} aria-valuemax={12}>
+            <div className="h-2 rounded-full bg-mist overflow-hidden" role="progressbar" aria-valuenow={qIndex + 1} aria-valuemin={1} aria-valuemax={12}>
               <div
-                className="h-full bg-teal-deep transition-all duration-300"
+                className="h-full bg-ink transition-all duration-300"
                 style={{ width: `${((qIndex + 1) / MINI_IPIP_QUESTIONS.length) * 100}%` }}
               />
             </div>
@@ -278,10 +278,10 @@ export function AssessmentPage() {
               className="space-y-6 pt-2"
             >
               <div>
-                <p className="text-xs uppercase tracking-widest text-teal-deep/60 font-semibold mb-2">
+                <p className="text-xs font-mono text-ink/60 font-semibold mb-2">
                   How accurately does this describe you in general?
                 </p>
-                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-teal-deep">
+                <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink">
                   “{currentQuestion.text}”
                 </h2>
               </div>
@@ -298,14 +298,14 @@ export function AssessmentPage() {
                       onClick={() => selectLikert(opt.value)}
                       className={`w-full text-left px-4 py-3.5 rounded-2xl border flex items-center justify-between transition-all ${
                         selected
-                          ? 'bg-teal-deep text-cream-50 border-teal-deep shadow-sm'
-                          : 'bg-white text-teal-deep border-cream-300 hover:border-coffee hover:bg-cream-100'
+                          ? 'bg-ink text-paper border-ink shadow-sm'
+                          : 'bg-white text-ink border-line hover:border-bloom hover:bg-paper-2'
                       }`}
                     >
                       <span className="flex items-center gap-3 text-sm font-medium">
                         <span
                           className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                            selected ? 'bg-cream-50 text-teal-deep' : 'bg-cream-200 text-teal-deep'
+                            selected ? 'bg-paper text-ink' : 'bg-mist text-ink'
                           }`}
                         >
                           {opt.value}
@@ -326,7 +326,7 @@ export function AssessmentPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-4 border-t border-cream-200">
+          <div className="flex items-center justify-between pt-4 border-t border-mist">
             <button
               type="button"
               disabled={qIndex === 0}
@@ -334,7 +334,7 @@ export function AssessmentPage() {
                 setError(null)
                 setQIndex((prev) => Math.max(0, prev - 1))
               }}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl border border-cream-300 text-teal-deep disabled:opacity-40 hover:bg-cream-100"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl border border-line text-ink disabled:opacity-40 hover:bg-paper-2"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
@@ -342,7 +342,7 @@ export function AssessmentPage() {
               type="button"
               disabled={saving}
               onClick={nextQuestion}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold px-6 py-2.5 rounded-xl bg-teal-deep text-cream-50 hover:bg-teal-soft disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-ink font-mono text-[13px] font-medium text-paper hover:bg-ink-soft disabled:opacity-60"
             >
               {qIndex === MINI_IPIP_QUESTIONS.length - 1 ? (saving ? 'Saving…' : 'Continue to Preferences') : 'Next'}
               <ArrowRight className="w-4 h-4" />
@@ -355,11 +355,11 @@ export function AssessmentPage() {
       {section === 'preferences' && (
         <form
           onSubmit={submitPreferences}
-          className="bg-cream-50 border border-cream-300 rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6"
+          className="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6"
         >
           <div>
-            <h2 className="font-serif text-3xl font-semibold text-teal-deep">Social &amp; Conversation Preferences</h2>
-            <p className="text-sm text-teal-deep/75 mt-1">
+            <h2 className="font-display text-3xl font-medium text-ink">Social &amp; Conversation Preferences</h2>
+            <p className="text-sm text-ink/75 mt-1">
               We use these to seat you with people whose conversation style suits yours.
             </p>
           </div>
@@ -370,7 +370,7 @@ export function AssessmentPage() {
             >
           ).map(([field, cfg], idx) => (
             <div key={field} className="space-y-2.5 pt-2">
-              <p className="text-sm font-semibold text-teal-deep">
+              <p className="text-sm font-semibold text-ink">
                 {idx + 1}. {cfg.question}
               </p>
               <div className="grid sm:grid-cols-3 gap-2.5">
@@ -384,8 +384,8 @@ export function AssessmentPage() {
                       aria-pressed={active}
                       className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors ${
                         active
-                          ? 'bg-teal-deep text-cream-50 border-teal-deep'
-                          : 'bg-white text-teal-deep border-cream-300 hover:bg-cream-100'
+                          ? 'bg-ink text-paper border-ink'
+                          : 'bg-white text-ink border-line hover:bg-paper-2'
                       }`}
                     >
                       {opt.label}
@@ -396,9 +396,9 @@ export function AssessmentPage() {
             </div>
           ))}
 
-          <div className="space-y-4 pt-2 border-t border-cream-200">
+          <div className="space-y-4 pt-2 border-t border-mist">
             <div>
-              <label htmlFor="talk-hours" className="block text-sm font-semibold text-teal-deep mb-1">
+              <label htmlFor="talk-hours" className="block text-sm font-semibold text-ink mb-1">
                 What is something you could talk about for hours? (optional)
               </label>
               <input
@@ -408,12 +408,12 @@ export function AssessmentPage() {
                 value={prefs.talk_for_hours_topic}
                 onChange={(e) => setPrefs((p) => ({ ...p, talk_for_hours_topic: e.target.value }))}
                 placeholder="e.g., film soundtracks, sustainable cities, specialty coffee…"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="private-note" className="block text-sm font-semibold text-teal-deep mb-1">
+              <label htmlFor="private-note" className="block text-sm font-semibold text-ink mb-1">
                 Private note for organisers (optional)
               </label>
               <textarea
@@ -423,7 +423,7 @@ export function AssessmentPage() {
                 value={prefs.private_organiser_note}
                 onChange={(e) => setPrefs((p) => ({ ...p, private_organiser_note: e.target.value }))}
                 placeholder="Know someone who’s coming and would rather not sit with them? Write their name here. Only organisers see this."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-sm"
               />
             </div>
           </div>
@@ -438,7 +438,7 @@ export function AssessmentPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-teal-deep text-cream-50 font-semibold px-6 py-3 rounded-xl hover:bg-teal-soft disabled:opacity-60"
+              className="inline-flex items-center gap-2 bg-ink font-mono text-[13px] font-medium text-paper px-6 py-3 rounded-xl hover:bg-ink-soft disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Save & Choose Interests'}
               <ArrowRight className="w-4 h-4" />
@@ -451,12 +451,12 @@ export function AssessmentPage() {
       {section === 'interests' && (
         <form
           onSubmit={submitInterestsAndFinish}
-          className="bg-cream-50 border border-cream-300 rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6"
+          className="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-3xl font-semibold text-teal-deep">Choose Exactly Three Interests</h2>
-              <p className="text-sm text-teal-deep/75 mt-1">
+              <h2 className="font-display text-3xl font-medium text-ink">Choose Exactly Three Interests</h2>
+              <p className="text-sm text-ink/75 mt-1">
                 Pick the three topics you most like talking about.
               </p>
             </div>
@@ -464,8 +464,8 @@ export function AssessmentPage() {
               aria-live="polite"
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
                 selectedSlugs.length === 3
-                  ? 'bg-sage-tint text-teal-deep border-sage/40'
-                  : 'bg-cream-200 text-coffee-dark border-cream-300'
+                  ? 'bg-moss-tint text-ink border-moss/40'
+                  : 'bg-mist text-bloom-dark border-line'
               }`}
             >
               {selectedSlugs.length} / 3 selected
@@ -484,12 +484,12 @@ export function AssessmentPage() {
                   aria-pressed={selected}
                   className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 min-h-[92px] ${
                     selected
-                      ? 'bg-teal-deep text-cream-50 border-teal-deep shadow-sm'
-                      : 'bg-white text-teal-deep border-cream-300 hover:border-coffee hover:bg-cream-100'
+                      ? 'bg-ink text-paper border-ink shadow-sm'
+                      : 'bg-white text-ink border-line hover:border-bloom hover:bg-paper-2'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
-                    <Icon className={`w-5 h-5 ${selected ? 'text-coffee-light' : 'text-coffee'}`} />
+                    <Icon className={`w-5 h-5 ${selected ? 'text-bloom-light' : 'text-bloom'}`} />
                     {selected && <Check className="w-4 h-4" />}
                   </div>
                   <span className="text-xs font-semibold leading-snug">{item.label}</span>
@@ -498,16 +498,16 @@ export function AssessmentPage() {
             })}
           </div>
 
-          <div className="pt-4 border-t border-cream-200 space-y-4">
+          <div className="pt-4 border-t border-mist space-y-4">
             <div>
-              <h3 className="font-serif text-xl font-semibold text-teal-deep">Optional Icebreaker Prompts</h3>
-              <p className="text-xs text-teal-deep/70">
+              <h3 className="font-display text-xl font-medium text-ink">Optional Icebreaker Prompts</h3>
+              <p className="text-xs text-ink/70">
                 Optional. We don’t use these answers to score your personality, and we never share them without your permission.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="bucket-list" className="block text-xs font-semibold text-teal-deep mb-1">
+                <label htmlFor="bucket-list" className="block text-xs font-semibold text-ink mb-1">
                   What is something on your bucket list?
                 </label>
                 <input
@@ -515,11 +515,11 @@ export function AssessmentPage() {
                   type="text"
                   value={fun.bucket_list}
                   onChange={(e) => setFun((f) => ({ ...f, bucket_list: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-line bg-white text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="unpopular-opinion" className="block text-xs font-semibold text-teal-deep mb-1">
+                <label htmlFor="unpopular-opinion" className="block text-xs font-semibold text-ink mb-1">
                   What is your most harmless unpopular opinion?
                 </label>
                 <input
@@ -527,11 +527,11 @@ export function AssessmentPage() {
                   type="text"
                   value={fun.unpopular_opinion}
                   onChange={(e) => setFun((f) => ({ ...f, unpopular_opinion: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-line bg-white text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="surprising-fact" className="block text-xs font-semibold text-teal-deep mb-1">
+                <label htmlFor="surprising-fact" className="block text-xs font-semibold text-ink mb-1">
                   What is something people are surprised to learn about you?
                 </label>
                 <input
@@ -539,11 +539,11 @@ export function AssessmentPage() {
                   type="text"
                   value={fun.surprising_fact}
                   onChange={(e) => setFun((f) => ({ ...f, surprising_fact: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-line bg-white text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="three-words" className="block text-xs font-semibold text-teal-deep mb-1">
+                <label htmlFor="three-words" className="block text-xs font-semibold text-ink mb-1">
                   Describe yourself in three words
                 </label>
                 <input
@@ -551,7 +551,7 @@ export function AssessmentPage() {
                   type="text"
                   value={fun.three_words}
                   onChange={(e) => setFun((f) => ({ ...f, three_words: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-line bg-white text-sm"
                 />
               </div>
             </div>
@@ -567,14 +567,14 @@ export function AssessmentPage() {
             <button
               type="button"
               onClick={() => setSection('preferences')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl border border-cream-300 text-teal-deep hover:bg-cream-100"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl border border-line text-ink hover:bg-paper-2"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
             <button
               type="submit"
               disabled={saving || selectedSlugs.length !== 3}
-              className="inline-flex items-center gap-2 bg-aiesec-blue text-white font-semibold px-6 py-3 rounded-xl hover:bg-aiesec-dark disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-bloom-dark text-white font-semibold px-6 py-3 rounded-xl hover:bg-ink disabled:opacity-50"
             >
               {saving ? 'Generating Profile…' : 'View My Café Profile'}
               <ArrowRight className="w-4 h-4" />
