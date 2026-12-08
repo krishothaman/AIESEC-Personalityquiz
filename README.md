@@ -1,152 +1,121 @@
-# Four of a Kind — An AIESEC Experience
+# Four of a Kind — An AIESEC Dinner
 
-Welcome to **Four of a Kind**! This guide explains what the project is, the theory and math behind how it matches people, and how to set it up on your computer step by step—even if this is your first full-stack project.
+**Four of a Kind** is the website for an AIESEC dinner where 36 young adults (18+) who don't know each other sit down at tables of 4. Guests register, answer an optional short personality questionnaire, pick three interests, and on the night open the site to see their table and its conversation starters.
 
-> **Branch `fixed-tables-36`:** this branch adapts the app to a **36-guest dinner with fixed tables of 4** (no rotating rounds). See [Fixed dinner seating](#fixed-dinner-seating-branch-fixed-tables-36) below.
+- **Live site:** https://aiesec-personalityquiz.vercel.app
+- **Backend health check:** https://aiesec-personalityquiz.onrender.com/api/health
 
----
-
-## 1. What Is This Project?
-
-**Four of a Kind** is a web application built for an AIESEC café-based social networking event for about **60 adults (18+)**.
-
-Instead of asking guests to awkwardly mingle or write short dating-style bios, participants:
-1. **Register** online and choose their preferred conversation languages and privacy consents.
-2. **Answer a short personality reflection** (optional—guests can opt out!), **social preferences** (conversation pace, depth, goals), and **pick 3 interests** (such as Music, Travel, or Books).
-3. **Receive a café profile card** showing their conversation strengths and one of 8 playful event archetypes (like *The Deep Thinker* or *The Social Butterfly*).
-4. **Get matched at the café** into one-on-one tables (or small circles in Round 3) by an optimisation algorithm that respects everyone's boundaries, languages, and privacy.
-
-> **Important:** This is strictly a **friendship, networking, personal development, and cultural exchange** event—not a dating app. Event archetypes are playful conversation starters, never psychological diagnoses.
+> This is a **friendship, networking and cultural exchange** event, not a dating app. The personality "archetypes" are playful conversation starters, never psychological diagnoses.
 
 ---
 
-## 2. How It Works (The Theory Explained Simply)
+## 1. What a guest does
 
-### A. The Personality Questionnaire (Mini-IPIP)
-If a participant consents to personality profiling, they answer **12 short statements** on a 1–5 scale (`1 = Very inaccurate` to `5 = Very accurate`).
+1. **Signs up** with email and password, then **registers**: name, display name, conversation languages, the 18+ and Code of Conduct checkboxes, optional sharing consents, and optionally the emails of friends they're coming with.
+2. **Answers 12 short statements** (optional) about how they are in general, then **social preferences** (lighthearted or deep talk, pace, goals) and **three interests** (Music, Travel, Books…).
+3. **Gets a profile card**: their conversation strengths and one of 8 playful archetypes. They can hide or change the archetype, and download the card as an image.
+4. **Gets seated** at a table of 4 by the organisers before the event.
+5. **On the night**, checks in at the welcome desk, opens the dashboard and taps **Show My Table** to see their table number, tablemates and conversation starters. Afterwards they can opt in to share contacts (only shared when both people opt in) and leave feedback.
 
-These 12 items come from the public-domain **Mini-IPIP** (Donnellan et al., 2006) and measure **3 traits** (4 questions each)—not all 5 Big Five traits:
-- **Extraversion (E):** Social energy and comfort initiating conversations.
-- **Agreeableness (A):** Warmth, empathy, and interest in others.
-- **Intellect / Imagination (O):** Curiosity for abstract ideas and creativity.
+Organisers use `/admin` to see registrations, check guests in, add do-not-seat-together rules, generate and publish the tables, print table cards, and read feedback.
 
-#### Why "Reverse Scoring"?
-Some questions are worded positively (e.g., *"Am the life of the party"*) and some negatively (e.g., *"Don't talk a lot"*).
-For negatively worded items (`Q4, Q5, Q6, Q9, Q10, Q11, Q12`), the backend flips the score using:
+---
+
+## 2. How seating works (explained simply)
+
+### A. The personality questionnaire (Mini-IPIP)
+Guests who agree to personality profiling answer **12 statements** on a 1–5 scale (`1 = Very inaccurate` to `5 = Very accurate`). They come from the public-domain **Mini-IPIP** (Donnellan et al., 2006) and measure **3 traits**, 4 statements each:
+- **Extraversion (E):** social energy, comfort starting conversations.
+- **Agreeableness (A):** warmth, interest in others.
+- **Intellect / Imagination (O):** curiosity and creativity.
+
+Some statements are worded the other way round (*"Don't talk a lot"*). For those (`Q4, Q5, Q6, Q9, Q10, Q11, Q12`) the score is flipped:
 ```text
 Reverse score = 6 - original answer
 ```
-So a `5` (very accurate for *"Don't talk a lot"*) becomes `6 - 5 = 1` on Extraversion.
-
-Each trait score (from `1` to `5`) is then converted to a `0%–100%` scale for charts:
+Each trait (1 to 5) becomes a percentage for the charts:
 ```text
 Normalised score = ((trait score - 1) / 4) × 100
 ```
+Fixed `if/else` rules (no AI, no randomness) then pick one of 8 archetypes: *The Social Butterfly, The Deep Thinker, The Explorer, The Empath, The Observer, The Connector, The Adventurer* or *The Chameleon*.
 
-#### The 8 Event Archetypes
-Using deterministic `if/else` rules (no AI or randomness), the backend assigns one of 8 archetypes:
-*The Social Butterfly, The Deep Thinker, The Explorer, The Empath, The Observer, The Connector, The Adventurer,* or *The Chameleon*. Participants can hide or change their displayed archetype anytime.
+### B. How well two guests fit (`0` to `100`)
+For every two guests the backend adds up four scores:
 
----
+1. **Shared interests (35%)** — `shared interests / 3`
+2. **Conversation preferences (30%)** — depth, pace, who starts talking, and openness to different energy levels.
+3. **Personality similarity (20%)** — `1 - ((|E1 - E2| + |A1 - A2| + |O1 - O2|) / 12)`
+4. **Meeting goals (15%)** — `1` if both have the same main goal, else `0`.
 
-### B. How Compatibility Is Calculated (`0` to `100`)
-For every eligible pair of guests, the backend computes four scores between `0` and `1`:
+Guests who skipped the questionnaire still take part: the 20% personality part is dropped and the other three are scaled up to fill 100%. A shared "topic I could talk about for hours" adds a small bonus (up to 10 points).
 
-1. **Shared Interests (default weight: 35%)**
-   ```text
-   Interest score = (Number of shared interests) / 3
-   ```
-2. **Conversation Preferences (default weight: 30%)**
-   Compares preferred depth (*lighthearted / deep / mix*), pace (*slow / fast / either*), initiation style (*initiator / prefers other / depends*), and openness to different social energy (symmetrically averaged using Extraversion scores when available).
-3. **Personality Similarity (default weight: 20%)**
-   ```text
-   Similarity = 1 - ((|E1 - E2| + |A1 - A2| + |O1 - O2|) / 12)
-   ```
-4. **Meeting Goals (default weight: 15%)**
-   `1.0` if both guests share the same primary goal (e.g., *New friendships*), `0.0` otherwise.
+### C. Building the tables (`backend/app/services/seating.py`)
+There is **one round, "Dinner Tables"**, with tables of 4, and guests keep their seat all evening.
 
-**What if someone opts out of the personality quiz?**
-They still participate normally! The system drops the 20% Personality component and proportionally rescales the remaining 80% (Interests, Conversation, Goals) so the total still adds up to `100%`.
+1. **Hard rules, never broken.** Two guests never share a table if they share no conversation language, an organiser added a do-not-seat-together rule, or they registered as friends coming together. A guest who can't be seated without breaking a rule is left unseated and named in a warning, so an organiser can seat them by hand. Lock and publish refuse any table that breaks a rule (for example a rule added after the tables were made).
+2. **Table sizes.** Guests are split as evenly as possible and no table ever has 1 or 2 people: 36 guests → 9 tables of 4; 37 → one table of 5; 34 → two tables of 3. Other capacities from 3 to 8 work the same way.
+3. **Talkers spread out.** "Talkative" means extraversion of at least 3.5 out of 5, or, for guests who skipped the questionnaire, choosing "I usually start conversations". Talkative guests are dealt across tables first, so every table gets at least one when there are enough, and no table is all talkers.
+4. **Improve.** The engine swaps guests between tables until no swap raises the total score. It runs in under a second.
+5. **Seat before arrival.** Tables can be made before check-in so cards can be printed in advance, but a guest only sees their tablemates in the app after checking in. Set `SEATING_REQUIRES_CHECK_IN=true` to only seat checked-in guests.
+
+On 36 synthetic guests (10 runs), the worst table scored 49–59, and every table had a talkative guest except in the one run with only 7 talkers for 9 tables.
 
 ---
 
-### C. How the Matching Algorithm Chooses Pairs (Graph Theory!)
-With 60 participants, there are `(60 × 59) / 2 = 1,770` possible pairs.
+## 3. Look and feel
 
-1. **Hard Rules (Never Broken):** The system **never** connects two people if:
-   - Either person has withdrawn, or (for pair rounds) has not checked in at the café. Fixed dinner tables can be made before check-in; see below.
-   - They do not share at least one conversation language.
-   - There is a do-not-pair exclusion between them, or they registered as companions.
-   - They already met in an earlier round (when repeat matching is off).
-2. **Building a Graph:** Every checked-in guest is a **node** (dot), and every allowed pair is an **edge** (line) whose weight is their compatibility score (`0–100`).
-3. **Maximum-Weight Matching (`NetworkX`):** Using `networkx.max_weight_matching(G, maxcardinality=True, weight="weight")`, the algorithm first guarantees the **maximum number of pairs** (30 pairs for 60 compatible guests) and then maximises the **total compatibility score**, with deterministic tie-breaking so identical inputs always give the same result.
+The site uses one visual style, shared by every page:
 
-#### The 3 Event Rounds
-- **Round 1 — The Comfort Match:** Matches people with shared interests and comfortable conversation styles.
-- **Round 2 — The Unexpected Match:** Excludes Round 1 pairs and rewards personality *differences*—but **only** if both guests said they are open to meeting someone different.
-- **Round 3 — The Connection Circle:** Groups checked-in guests into café tables of **4 to 6 people** while still checking every pairwise rule inside each group.
+- **Background:** a fixed photo of a dusky wildflower meadow (`frontend/public/img/meadow.jpg`, plus a smaller `meadow-sm.jpg` for phones), darkened in CSS so it reads gloomy. On first load it starts blurred and sharpens, like fog lifting. Photo from [Unsplash](https://unsplash.com/photos/purple-loosestrife-and-wildflowers-4IqTki_q8KI) (free Unsplash licence), credited in the footer.
+- **Pages:** pale paper panels with thin lines and small "+" marks at the corners, laid over the photo. The landing page and the dashboard's **Show My Table** panel open "windows" onto the meadow.
+- **Type:** Geist for text and headings, Geist Mono for buttons and small labels. Both are self-hosted in `frontend/public/fonts/`, so no Google Fonts request.
+- **Colours** (in `frontend/tailwind.config.ts`): `ink` (near-black), `paper`, `mist`, `line`, `bloom` (the dusty pink of the flowers) and `moss` (green).
+- **Buttons:** `btn-primary` (solid black) and `btn-ghost` (four corner brackets), defined in `frontend/src/index.css`.
+- **Logo:** four petals in a black square, one for each person at a table (`frontend/src/components/brand/Brand.tsx`, also `frontend/public/favicon.svg`).
+
+To swap the photo, replace the two files in `frontend/public/img/` with the same names (about 2400 px and 1100 px wide).
 
 ---
 
-## 3. Tech Stack & Folder Map
+## 4. Tech stack & folder map
 
-- **Frontend (`frontend/`):** React, Vite, TypeScript, Tailwind CSS, Framer Motion, Lucide Icons, Recharts
+- **Frontend (`frontend/`):** React, Vite, TypeScript, Tailwind CSS, Framer Motion, Lucide icons, Recharts
 - **Backend (`backend/`):** Python FastAPI, Pydantic, NetworkX, Pandas, PyJWT, SlowAPI
-- **Database & Auth (`supabase/`):** Supabase PostgreSQL (with Row Level Security) & Supabase Auth
+- **Database & login (`supabase/`):** Supabase Postgres (with Row Level Security) and Supabase Auth
 
 ```text
 AIESEC/
-├── README.md                  # You are here
+├── README.md                    # You are here
 ├── supabase/
-│   ├── migrations/            # SQL scripts to create database tables & security rules
-│   └── seed_synthetic_60.py   # Script to generate 60 fake test participants
+│   ├── migrations/              # SQL files 001–006, run in order
+│   └── seed_synthetic_60.py     # Makes 60 fake guests for testing
 ├── backend/
-│   ├── app/                   # FastAPI server, scoring, matching & CSV exports
-│   ├── tests/                 # Automated backend tests (pytest)
-│   ├── .env.example           # Template for backend secret keys
-│   └── requirements-dev.txt   # Python packages needed
+│   ├── app/                     # FastAPI server, scoring, seating, CSV exports
+│   ├── tests/                   # Backend tests (pytest)
+│   ├── render.yaml              # Render deploy settings
+│   └── .env.example             # Template for backend settings
 └── frontend/
-    ├── src/                   # React pages & components
-    ├── tests/e2e/             # Browser end-to-end tests (Playwright)
-    └── .env.example           # Template for frontend settings
+    ├── src/components/brand/    # Logo, corner marks, meadow background
+    ├── src/pages/               # Guest pages and organiser (admin) pages
+    ├── public/img, public/fonts # Meadow photo and fonts
+    ├── tests/e2e/               # Browser tests (Playwright)
+    └── .env.example             # Template for frontend settings
 ```
+
+The event's internal ID (slug) is still `beyond-the-bio`, the project's old name. The backend finds the event by it (`DEFAULT_EVENT_SLUG`), so leave it as is.
 
 ---
 
-## 4. Step-by-Step Setup Guide (For Beginners)
+## 5. Run it on your laptop (no cloud account needed)
 
-### Step 0: Install Required Tools
-Make sure these two tools are installed on your computer:
-1. **Python 3.11+** — Download from [python.org](https://www.python.org/downloads/) (on Windows, check **"Add Python to PATH"** during installation).
-2. **Node.js 20+** — Download the LTS version from [nodejs.org](https://nodejs.org/).
+You need **Python 3.11+** ([python.org](https://www.python.org/downloads/); on Windows tick **"Add Python to PATH"**) and **Node.js 20+** ([nodejs.org](https://nodejs.org/)).
 
-Verify both work by opening a terminal (PowerShell on Windows or Terminal on Mac) in the `AIESEC` folder:
+**1. Backend packages.** In `backend/`:
 ```bash
-python --version
-node --version
-```
-
----
-
-### Option A: Quick Local Setup (No Cloud Account Needed!)
-Use this option if you want to run and test the entire app on your own laptop right away using a local SQLite database file.
-
-#### Step 1: Install Backend Packages
-```bash
-cd backend
 pip install -r requirements-dev.txt
 ```
 
-#### Step 2: Create Backend `.env` File
-Copy `.env.example` to `.env` inside `backend/`:
-```bash
-# Windows PowerShell:
-Copy-Item .env.example .env
-
-# Mac / Linux:
-cp .env.example .env
-```
-Open `backend/.env` in any text editor and set these values:
+**2. Backend settings.** Copy `backend/.env.example` to `backend/.env` (`Copy-Item .env.example .env` on Windows, `cp .env.example .env` on Mac/Linux) and set:
 ```env
 APP_ENV=development
 DATABASE_BACKEND=sqlite
@@ -156,66 +125,43 @@ ALLOWED_ORIGINS=http://localhost:5173
 RAW_RESPONSE_RETENTION_DAYS=30
 ```
 
-#### Step 3: Seed 60 Fictional Demo Participants (Optional)
-From the main `AIESEC/` folder, run:
+**3. Fake guests (optional).** From the `AIESEC/` folder:
 ```bash
 python supabase/seed_synthetic_60.py --sqlite backend/local_dev.sqlite3
 ```
-This creates 60 realistic fictional guests so you can immediately test the Admin Dashboard and matching engine!
 
-#### Step 4: Start the Backend Server
-Inside `backend/`:
+**4. Start the backend.** In `backend/`:
 ```bash
 python -m uvicorn app.main:app --reload --port 8000
 ```
-Open http://localhost:8000/api/health in your browser—you should see `{"status":"ok", ...}`. Keep this terminal window open!
+http://localhost:8000/api/health should show `{"status":"ok", ...}`. Keep this window open.
 
-#### Step 5: Install & Start the Frontend
-Open a **second** terminal window in `AIESEC/frontend`:
-```bash
-npm install
-```
-Copy `.env.example` to `.env`:
-```bash
-# Windows PowerShell:
-Copy-Item .env.example .env
-
-# Mac / Linux:
-cp .env.example .env
-```
-Open `frontend/.env` and set:
+**5. Start the frontend.** In a second window, in `frontend/`: run `npm install`, copy `.env.example` to `.env`, set
 ```env
 VITE_API_BASE_URL=http://localhost:8000
 VITE_DEV_LOCAL_AUTH=true
 ```
-Start the website:
-```bash
-npm run dev
-```
-Open **http://localhost:5173** in your browser! On the Sign-In page (`/auth`), you will see **Quick Participant Sign-in** and **Organiser Sign-in** buttons for local testing.
+then run `npm run dev` and open **http://localhost:5173**. The sign-in page shows **Quick Participant Sign-in** and **Organiser Sign-in** buttons that only exist in this local mode.
 
 ---
 
-### Option B: Full Production Setup (Supabase + Render + Vercel)
+## 6. Put it online (Supabase + Render + Vercel)
 
-#### 1. Set Up Supabase (Database & Login)
-1. Create a free account and project at [supabase.com](https://supabase.com).
-2. In your Supabase project, open **SQL Editor** and run these files from `supabase/migrations/` **in order**:
+### 1. Supabase (database and login)
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run the files in `supabase/migrations/` **in order**:
    1. `001_initial_schema.sql`
    2. `002_rls_policies.sql`
    3. `003_seed_reference_data.sql`
-   4. `004_fixed_dinner_tables.sql`
-   5. `005_service_role_grants.sql` (without it the backend gets "permission denied" on new projects)
-   6. `006_rename_four_of_a_kind.sql` (renames the event to Four of a Kind)
-3. Go to **Project Settings → API** and copy:
-   - **Project URL** (`SUPABASE_URL`)
-   - **anon public key** (`VITE_SUPABASE_ANON_KEY` — safe for frontend)
-   - **service_role secret key** (`SUPABASE_SERVICE_ROLE_KEY` — **backend only, never share!**)
-   - **JWT Secret** (`SUPABASE_JWT_SECRET`)
-4. Go to **Authentication → URL Configuration** and add your frontend URLs (e.g. `http://localhost:5173/register` and `https://your-app.vercel.app/register`).
+   4. `004_fixed_dinner_tables.sql` (one "Dinner Tables" round; guests can only change their record through the backend)
+   5. `005_service_role_grants.sql` (without it, new projects give "permission denied for table events")
+   6. `006_rename_four_of_a_kind.sql` (names the event Four of a Kind)
+3. From **Project Settings**, copy the **Project URL**, the **anon public** key (frontend), the **service_role** key (backend only, never share it) and the **legacy JWT secret** (backend).
+4. In **Authentication → URL Configuration**, set **Site URL** to your Vercel address and add redirect URLs `https://your-app.vercel.app/**` and `http://localhost:5173/**`.
+5. In **Authentication → Sign In / Providers → Email**, turn **Confirm email** off. Supabase's built-in email sender only manages a couple of emails an hour, so guests should use **Create account** (email and password), not **Magic link**.
 
-#### 2. Promote an Organiser (Admin) Account
-Users cannot make themselves admins from the website. After your event lead signs up once on the website, run this in the **Supabase SQL Editor**:
+### 2. Make yourself an organiser
+Sign up once on the website, then run this in the Supabase SQL Editor:
 ```sql
 INSERT INTO public.user_roles (user_id, role)
 VALUES (
@@ -224,69 +170,55 @@ VALUES (
 )
 ON CONFLICT (user_id) DO UPDATE SET role = 'organiser';
 ```
+The **Organiser** link then appears in the menu. Organisers don't need to fill in the guest registration unless they're also sitting at a table.
 
-#### 3. Deploy Backend to Render
-1. Push your code to GitHub (never commit `.env` files—`.gitignore` already excludes them).
-2. On [render.com](https://render.com), create a **New Web Service** connected to your repo using `backend/render.yaml` (Root Directory: `backend`).
-3. Add environment variables in Render:
-   - `APP_ENV=production`
-   - `DATABASE_BACKEND=supabase`
-   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`
-   - `ALLOWED_ORIGINS=https://your-app.vercel.app`
+### 3. Backend on Render
+1. Create a **Web Service** from the repo (Render must be able to see the GitHub repo, so use a repo you own or fork it). `backend/render.yaml` has the settings: root directory `backend`, build `pip install -r requirements.txt`, health check `/api/health`.
+2. The start command must include `--forwarded-allow-ips="*"` (it's in `render.yaml`). Without it, the rate limiter sees every guest as the same visitor behind Render's proxy.
+3. Environment variables: `APP_ENV=production`, `DATABASE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `ALLOWED_ORIGINS=https://your-app.vercel.app,http://localhost:5173`.
+4. The free plan **falls asleep** after about 15 minutes idle, and the first visit then waits 20–50 seconds. Until it wakes, the landing page shows placeholder date and venue text. Open the site a few minutes before you share it or before guests arrive, or upgrade for the event month.
 
-#### 4. Deploy Frontend to Vercel
-1. On [vercel.com](https://vercel.com), import the same repo and set **Root Directory** to `frontend`.
-2. Add environment variables in Vercel:
-   - `VITE_API_BASE_URL=https://your-render-backend.onrender.com`
+### 4. Frontend on Vercel
+1. Import the repo, set **Root Directory** to `frontend`, and set the production branch to the branch you deploy.
+2. Add these as normal variables (not "Sensitive": Vercel blocks sensitive `VITE_` variables, because they end up in the browser anyway):
+   - `VITE_API_BASE_URL=https://your-backend.onrender.com`
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_DEV_LOCAL_AUTH=false`
-3. Deploy! (`frontend/vercel.json` is already configured for React routing.)
+3. `VITE_` values are baked in when the site is built, so **redeploy after changing them**. `frontend/vercel.json` already handles page links.
+
+Pushing to the deployed branch redeploys both Render and Vercel automatically.
 
 ---
 
-## 5. Running Automated Tests
+## 7. Tests
 
-### Backend Tests (`pytest`)
-From the `AIESEC/` root folder:
+**Backend (48 tests).** From `AIESEC/`:
 ```bash
-python -m pytest backend/tests -v
+python -m pytest backend/tests -q
 ```
-This runs 19 automated tests checking Mini-IPIP reverse scoring, compatibility math, 60-participant 30-pair matching, odd attendance, exclusions, repeat-match prevention, security/RBAC, CSV injection protection, and 30-day data purging.
+They cover the questionnaire scoring, fit scores, table sizes and talker spreading, hard rules, companions, organiser-only access, CSV injection protection and the 30-day data purge.
 
-### Frontend Type-Check & Browser E2E Tests
-From `AIESEC/frontend/`:
+**Frontend type check and unit tests.** In `frontend/`:
 ```bash
 npx tsc -b
+npx vitest run src
+```
+Use `vitest run src`: plain `npm test` also picks up the Playwright file and reports it as a failed suite.
+
+**Full guest night in a real browser (Playwright).** Start the local backend and frontend first (section 5, with `VITE_DEV_LOCAL_AUTH=true`), then in `frontend/`:
+```bash
 npx playwright install chromium
 npx playwright test
 ```
+This walks one guest from the landing page through registration, the questionnaire, the profile card, check-in, **Show My Table**, contact opt-in, a help request, feedback and data deletion, on a desktop and a phone screen.
 
 ---
 
-## 6. Event-Day Checklist for Organisers
+## 8. Event-day checklist for organisers
 
-1. **Before guests arrive:** Log in as organiser, open `/admin`, and verify your venue, date, and capacity.
-2. **At the welcome desk:** Ask guests for their `AIE###` code and click **Check In** in **Participants & Exclusions**. Add any private do-not-pair exclusions if needed.
-3. **Each round:** Go to **Matching Control**, check that weights total `100%`, click **Preview Matches**, then **Generate Matches**, **Lock Matches**, and **Publish to Participants**.
-4. **Odd numbers:** If an odd guest is unmatched, use **Approve Group of 3** to place them into an eligible table.
-5. **After the event:** Review attendee feedback in **Feedback & Audit**, and after 30 days click **Purge Expired Raw Responses** to clear raw personality item answers.
-
-
----
-
-## Fixed dinner seating (branch `fixed-tables-36`)
-
-The event is a 36-guest dinner, so guests stay at one table of 4 for the whole evening.
-
-**What changed**
-- **One round, "Dinner Tables"** (table capacity 4) replaces the three pair/circle rounds. Run migration `supabase/migrations/004_fixed_dinner_tables.sql` on Supabase. It also stops guests writing their own participant row directly with the public key (all writes go through the backend), so nobody can mark themselves checked in.
-- **New engine `backend/app/services/seating.py`:** splits guests into tables of 4 (37 guests → one table of 5; 34 → two tables of 3; never a table of 1 or 2), deals talkative guests across tables first, then swaps guests between tables until no swap improves the total score. Every table gets at least one talkative guest when there are enough, and no table is all talkative.
-- **Talkative** = Mini-IPIP extraversion ≥ 3.5 of 5 (62.5%). Guests who skipped the personality quiz count as talkative if they chose "I usually start conversations".
-- **Companions apart:** registration asks "Coming with friends? Their emails". Those guests are never seated together (on top of organiser do-not-pair rules). Guests can change the list later (`PATCH /api/participants/me` with `companion_emails`), and generating tables warns the organiser about any listed email that no registered guest uses, since that friend can't be kept apart.
-- **Other table sizes:** any capacity from 3 to 8 is spread evenly and never leaves a table of 1 or 2 (7 guests at capacity 5 → 4 + 3). Only circle rounds and rounds of 4+ per table use this engine; smaller rounds stay pair rounds.
-- **Seat before arrival:** seating no longer needs check-in, so cards can be printed in advance. Guests still see their table and tablemates in the app only after they check in at the desk, so someone who registers and never comes sees nobody's name. Set `SEATING_REQUIRES_CHECK_IN=true` to bring back the old behaviour.
-- **Hard rules are enforced, not just scored:** a guest who can't be seated without breaking one is left unseated and named in a warning, so an organiser can seat them by hand. Lock and publish refuse any table that breaks a rule, for example a do-not-pair added after the tables were made.
-- **"Topic I could talk about for hours"** now adds a small bonus (up to 10 points) when two guests' answers share words.
-
-**Matching quality on 36 synthetic guests (10 runs):** the worst table's score rose from 38–55 to 49–59. Tables without a talkative guest dropped from up to 4 per run to 0, except the run with only 7 talkative guests for 9 tables, where 2 tables have none (the fewest possible; each of the 7 gets their own table). It runs in under a second.
+1. **Before the day:** in **Overview & Config**, fill in the real date, venue and address (the landing page shows them). In **Matching Control**, check the weights add up to 100%, click **Preview Matches**, then **Generate Matches**, then **Lock Matches** and **Publish to Participants**. Print table cards from **Print Cards & Tables**.
+2. **An hour before:** open the site once so the Render server is awake.
+3. **At the welcome desk:** ask for each guest's `AIE###` code and click **Check In** in **Participants & Exclusions**. Checked-in guests can then tap **Show My Table**.
+4. **During dinner:** guests can send a private **Ask for Help or a Different Table** request, which shows on the overview page. A guest the engine couldn't seat appears in a warning; use **Approve Group of 3** or seat them by hand.
+5. **After the event:** read feedback in **Feedback & Audit**. After 30 days, click **Purge Expired Raw Responses** to delete the raw questionnaire answers.
