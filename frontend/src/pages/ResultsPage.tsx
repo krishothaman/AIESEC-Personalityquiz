@@ -55,62 +55,110 @@ export function ResultsPage() {
     }
   }
 
-  const downloadCardPng = () => {
+  const downloadCardPng = async () => {
     if (!data) return
+    // Make sure the canvas draws in Cormorant, not the fallback serif.
+    await Promise.all([
+      document.fonts.load('500 64px "Cormorant Garamond"'),
+      document.fonts.load('italic 500 30px "Cormorant Garamond"'),
+    ]).catch(() => undefined)
+
+    const W = 960
+    const H = 600
     const canvas = document.createElement('canvas')
-    canvas.width = 960
-    canvas.height = 560
+    canvas.width = W
+    canvas.height = H
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    ctx.fillStyle = '#F1F0EC'
-    ctx.fillRect(0, 0, 960, 560)
-    ctx.strokeStyle = '#161A16'
+    const IVORY = '#F5F0E6'
+    const INK = '#1E1B16'
+    const BOTTLE = '#1F3A2E'
+    const CLARET = '#5E1A24'
+    const GOLD = '#A88A4F'
+    const serif = '"Cormorant Garamond", Georgia, serif'
+    const sans = 'Geist, system-ui, sans-serif'
+
+    // Card stock and its engraved double rule.
+    ctx.fillStyle = IVORY
+    ctx.fillRect(0, 0, W, H)
+    ctx.strokeStyle = BOTTLE
     ctx.lineWidth = 2
-    ctx.strokeRect(24, 24, 912, 512)
+    ctx.strokeRect(22, 22, W - 44, H - 44)
+    ctx.strokeStyle = GOLD
+    ctx.lineWidth = 1
+    ctx.strokeRect(32.5, 32.5, W - 65, H - 65)
 
-    ctx.fillStyle = '#94496A'
-    ctx.font = '600 18px Geist, sans-serif'
-    ctx.fillText('Four of a Kind · An AIESEC dinner', 60, 78)
-
-    ctx.fillStyle = '#161A16'
-    ctx.font = '500 46px Geist, sans-serif'
-    ctx.fillText(data.preferred_name, 60, 140)
-
-    ctx.font = '400 26px Geist, sans-serif'
-    ctx.fillStyle = '#6F3150'
-    const label = data.archetype_hidden ? 'Archetype Hidden' : data.displayed_archetype || data.computed_archetype
-    ctx.fillText(label, 60, 190)
-
-    ctx.fillStyle = '#161A16'
-    ctx.font = '18px Geist, sans-serif'
-    ctx.fillText(`Participant ID: ${data.participant_code}`, 60, 232)
-
-    if (data.traits.length > 0) {
-      let y = 290
-      for (const t of data.traits) {
-        ctx.fillStyle = '#161A16'
-        ctx.font = '600 18px Geist, sans-serif'
-        ctx.fillText(`${t.label}: ${Math.round(t.normalised_score)}%`, 60, y)
-        ctx.fillStyle = '#CBCAC2'
-        ctx.fillRect(300, y - 16, 460, 18)
-        ctx.fillStyle = '#161A16'
-        ctx.fillRect(300, y - 16, Math.round((t.normalised_score / 100) * 460), 18)
-        y += 42
-      }
-    } else {
-      ctx.fillStyle = '#161A16'
-      ctx.font = '600 20px Geist, sans-serif'
-      ctx.fillText('Interests-Driven Profile (Personality Scoring Opted Out)', 60, 310)
+    ctx.textAlign = 'center'
+    const spaced = (text: string, y: number, size: number, color: string) => {
+      ctx.font = `500 ${size}px ${sans}`
+      ctx.fillStyle = color
+      ctx.letterSpacing = `${size * 0.22}px`
+      ctx.fillText(text.toUpperCase(), W / 2, y)
+      ctx.letterSpacing = '0px'
+    }
+    const diamond = (x: number, y: number, r: number) => {
+      ctx.beginPath()
+      ctx.moveTo(x, y - r)
+      ctx.lineTo(x + r * 0.72, y)
+      ctx.lineTo(x, y + r)
+      ctx.lineTo(x - r * 0.72, y)
+      ctx.closePath()
+      ctx.fill()
+    }
+    const ornament = (y: number, half: number) => {
+      ctx.fillStyle = GOLD
+      ctx.fillRect(W / 2 - half, y, half - 16, 1)
+      ctx.fillRect(W / 2 + 16, y, half - 16, 1)
+      diamond(W / 2, y + 0.5, 6)
     }
 
-    ctx.fillStyle = '#4C5A42'
-    ctx.font = '600 18px Geist, sans-serif'
-    ctx.fillText(`Interests: ${data.selected_interests.join(' · ')}`, 60, 445)
+    spaced('Four of a Kind · An AIESEC dinner', 92, 14, CLARET)
+    ornament(118, 150)
 
-    ctx.fillStyle = '#6F3150'
-    ctx.font = '13px Geist, sans-serif'
-    ctx.fillText('A conversation card for fun, not a psychological diagnosis.', 60, 502)
+    ctx.fillStyle = INK
+    ctx.font = `500 64px ${serif}`
+    ctx.fillText(data.preferred_name, W / 2, 196)
+
+    const label = data.archetype_hidden ? 'Archetype hidden' : data.displayed_archetype || data.computed_archetype
+    ctx.fillStyle = BOTTLE
+    ctx.font = `italic 500 34px ${serif}`
+    ctx.fillText(label, W / 2, 244)
+
+    if (data.traits.length > 0) {
+      let y = 312
+      ctx.textAlign = 'left'
+      for (const t of data.traits) {
+        ctx.fillStyle = INK
+        ctx.font = `500 13px ${sans}`
+        ctx.letterSpacing = '2px'
+        ctx.fillText(t.label.toUpperCase(), 200, y)
+        ctx.letterSpacing = '0px'
+        ctx.textAlign = 'right'
+        ctx.font = `italic 500 24px ${serif}`
+        ctx.fillText(`${Math.round(t.normalised_score)}`, 760, y + 2)
+        ctx.textAlign = 'left'
+        ctx.fillStyle = '#D4C9B3'
+        ctx.fillRect(200, y + 12, 560, 1)
+        ctx.fillStyle = BOTTLE
+        const w = Math.round((t.normalised_score / 100) * 560)
+        ctx.fillRect(200, y + 11.5, w, 2)
+        ctx.fillRect(200 + w, y + 7, 1, 11)
+        y += 50
+      }
+      ctx.textAlign = 'center'
+    } else {
+      ctx.fillStyle = INK
+      ctx.font = `italic 500 26px ${serif}`
+      ctx.fillText('An interests-led profile', W / 2, 340)
+    }
+
+    ornament(470, 110)
+    ctx.fillStyle = INK
+    ctx.font = `400 17px ${sans}`
+    ctx.fillText(data.selected_interests.join('  ·  '), W / 2, 506)
+
+    spaced(`Guest ${data.participant_code}  ·  A conversation card, not a diagnosis`, 548, 10, 'rgba(30,27,22,0.6)')
 
     const link = document.createElement('a')
     link.download = `four-of-a-kind-${data.participant_code}.png`
@@ -126,7 +174,7 @@ export function ResultsPage() {
           <p className="text-sm text-ink/75 mb-5">{error}</p>
           <Link
             to="/assessment"
-            className="inline-flex items-center gap-2 bg-ink font-mono text-[13px] font-medium text-paper px-5 py-2.5 rounded-xl"
+            className="inline-flex items-center gap-2 bg-bottle label-caps text-[13px] font-medium text-paper px-5 py-2.5 rounded-xl"
           >
             Complete Questionnaire <ArrowRight className="w-4 h-4" />
           </Link>
@@ -145,14 +193,14 @@ export function ResultsPage() {
       <div className="bg-paper border-2 border-ink/20 rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-mono text-bloom-dark">
+            <span className="text-xs label-caps text-claret-dark">
               Four of a Kind · {data.participant_code}
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink mt-1">
               {data.preferred_name}
             </h1>
-            <div className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-moss-tint border border-moss/30">
-              <Sparkles className="w-4 h-4 text-bloom-dark" />
+            <div className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 bg-bottle-tint border border-bottle/30">
+              <Sparkles className="w-4 h-4 text-claret-dark" />
               <span className="font-display font-medium text-ink text-base">
                 {data.archetype_hidden ? 'Archetype Hidden' : data.displayed_archetype || data.computed_archetype}
               </span>
@@ -163,13 +211,13 @@ export function ResultsPage() {
             <button
               type="button"
               onClick={downloadCardPng}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink font-mono text-[13px] font-medium text-paper hover:bg-ink-soft"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bottle label-caps text-[13px] font-medium text-paper hover:bg-bottle-dark"
             >
               <Download className="w-4 h-4" /> Download Card
             </button>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 rounded-xl bg-bloom-dark text-white hover:bg-ink"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 rounded-xl bg-claret-dark text-white hover:bg-bottle"
             >
               Go to Dashboard <ArrowRight className="w-4 h-4" />
             </Link>
@@ -191,11 +239,8 @@ export function ResultsPage() {
                       {t.normalised_score.toFixed(0)}% ({t.raw_score.toFixed(2)} / 5)
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-mist overflow-hidden">
-                    <div
-                      className="h-full bg-ink rounded-full"
-                      style={{ width: `${t.normalised_score}%` }}
-                    />
+                  <div className="meter mt-2">
+                    <span style={{ width: `${t.normalised_score}%` }} />
                   </div>
                 </div>
               ))}
@@ -206,15 +251,15 @@ export function ResultsPage() {
               <ResponsiveContainer width="100%" height="82%">
                 <BarChart data={data.traits} layout="vertical" margin={{ left: 10, right: 20 }}>
                   <XAxis type="number" domain={[0, 100]} hide />
-                  <YAxis type="category" dataKey="label" width={125} tick={{ fontSize: 12, fill: '#161A16' }} />
+                  <YAxis type="category" dataKey="label" width={125} tick={{ fontSize: 12, fill: '#1E1B16' }} />
                   <Tooltip formatter={(val) => `${Number(val).toFixed(0)}%`} />
-                  <Bar dataKey="normalised_score" fill="#94496A" radius={[0, 8, 8, 0]} />
+                  <Bar dataKey="normalised_score" fill="#1F3A2E" barSize={6} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
         ) : (
-          <div className="bg-moss-tint/70 border border-moss/30 rounded-2xl p-5 text-sm text-ink">
+          <div className="bg-bottle-tint/70 border border-bottle/30 rounded-2xl p-5 text-sm text-ink">
             <strong>Interests-First Profile:</strong> You skipped the personality questions, so we seat you using your interests, conversation style and languages.
           </div>
         )}
@@ -226,7 +271,7 @@ export function ResultsPage() {
             <ul className="space-y-2 text-sm text-ink/85">
               {data.conversation_strengths.map((s) => (
                 <li key={s} className="flex gap-2">
-                  <span className="text-bloom font-bold">•</span>
+                  <span className="text-claret font-bold">•</span>
                   <span>{s}</span>
                 </li>
               ))}
@@ -237,7 +282,7 @@ export function ResultsPage() {
             <h2 className="font-display text-lg font-medium text-ink">Selected Interests &amp; Style</h2>
             <div className="flex flex-wrap gap-2">
               {data.selected_interests.map((intLabel) => (
-                <span key={intLabel} className="px-3 py-1 rounded-full bg-white border border-line text-xs font-semibold text-ink">
+                <span key={intLabel} className="px-3 py-1 bg-white border border-line text-xs font-semibold text-ink">
                   {intLabel}
                 </span>
               ))}
@@ -287,7 +332,7 @@ export function ResultsPage() {
         {/* Transparent Classification & Disclaimers */}
         <div className="bg-white/80 rounded-2xl p-4 border border-line text-xs text-ink/75 space-y-1.5">
           <p className="flex items-start gap-2">
-            <Info className="w-4 h-4 text-bloom-dark shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-claret-dark shrink-0 mt-0.5" />
             <span><strong>How this was classified:</strong> {data.archetype_rule_explanation}</span>
           </p>
           <p>{data.disclaimer}</p>

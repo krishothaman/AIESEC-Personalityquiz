@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Geist and Geist Mono, self-hosted variable fonts (one file per subset serves every weight). */
+/* Geist (body, UI) and Cormorant Garamond (display), self-hosted variable fonts:
+   one file per subset serves every weight. Geist Mono stays for admin data only. */
 @font-face {
   font-family: 'Geist';
   font-style: normal;
@@ -35,39 +36,73 @@
   src: url('/fonts/geist-mono-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/cormorant-garamond-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/cormorant-garamond-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/cormorant-garamond-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 @layer base {
   :root {
     color-scheme: light;
-    scrollbar-color: #4c5a42 #1d231c;
+    scrollbar-color: #5f7a6b #1b211a;
+    /* Faint card-stock grain, tinted from the ink so it warms rather than greys the ivory. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .08 .11 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   html {
     /* Shows while the meadow photo loads, and behind its edges. */
-    background-color: #1d231c;
+    background-color: #1b211a;
   }
 
   body {
     font-family: 'Geist', system-ui, sans-serif;
-    color: #161a16;
-    caret-color: #94496a;
+    color: #1e1b16;
+    caret-color: #5e1a24;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: 'ss01';
   }
 
   ::selection {
-    background: rgb(196 138 164 / 0.45);
-    color: #161a16;
+    background: rgb(205 182 132 / 0.5);
+    color: #1e1b16;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Geist', system-ui, sans-serif;
-    letter-spacing: -0.03em;
+  /* Cormorant's small x-height is matched to Geist's, so a heading set at a given size reads at that size. */
+  h1, h2, .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size-adjust: 0.47;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    font-feature-settings: 'liga', 'dlig', 'onum' 0, 'lnum';
     text-wrap: balance;
-  }
-
-  h1 {
-    letter-spacing: -0.038em;
   }
 
   p {
@@ -75,20 +110,21 @@
   }
 
   a {
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
   }
 
   input, select, textarea {
-    accent-color: #161a16;
+    accent-color: #1f3a2e;
   }
 
   ::placeholder {
-    color: rgb(22 26 22 / 0.5);
+    color: rgb(30 27 22 / 0.5);
   }
 
   :focus-visible {
-    outline: 2px solid #6f3150;
-    outline-offset: 2px;
+    outline: 2px solid #5e1a24;
+    outline-offset: 3px;
   }
 
   table, .tabular {
@@ -100,11 +136,11 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #1d231c;
+    background: #1b211a;
   }
   ::-webkit-scrollbar-thumb {
-    background: #4c5a42;
-    border: 2px solid #1d231c;
+    background: #5f7a6b;
+    border: 2px solid #1b211a;
   }
 }
 
@@ -115,7 +151,7 @@
     inset: 0;
     z-index: -1;
     overflow: hidden;
-    background: #1d231c;
+    background: #1b211a;
   }
   .meadow img {
     width: 100%;
@@ -135,43 +171,104 @@
       linear-gradient(180deg, rgb(20 24 20 / 0.15) 0%, rgb(20 24 20 / 0.05) 45%, rgb(14 17 14 / 0.6) 100%);
   }
 
-  /* The pale sheet the reference sets over its photo. */
+  /* An ivory sheet of card stock laid over the photo. */
   .sheet {
     position: relative;
-    background-color: rgb(241 240 236 / 0.97);
-    border: 1px solid #cbcac2;
+    background-color: #f5f0e6;
+    background-image: var(--grain);
+    border: 1px solid #d4c9b3;
   }
 
-  /* Dot screen used on hero panels, fading out toward the text. */
-  .dots {
-    background-image: radial-gradient(rgb(22 26 22 / 0.13) 1px, transparent 1.2px);
-    background-size: 11px 11px;
-    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
-    mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
+  /* The engraved double rule: an outer hairline plus a gold one set just inside it. */
+  .frame {
+    outline: 1px solid rgb(168 138 79 / 0.45);
+    outline-offset: -7px;
+  }
+
+  /* Spaced capitals for labels, the invitation's answer to a monospace tag. */
+  .label-caps {
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* An italic serif flourish for numbers and short labels ("Table 7", "Seat 2 of 4"). */
+  .flourish {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size-adjust: 0.47;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-variant-numeric: lining-nums;
+  }
+
+  /* A sharp rectangular tag in place of a pill. */
+  .tag {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 border border-line bg-paper text-ink label-caps;
+    letter-spacing: 0.12em;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 font-mono text-[13px] font-medium leading-none tracking-[-0.01em] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 label-caps text-xs leading-none disabled:opacity-50 disabled:cursor-not-allowed;
+    transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1), color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+  /* Stamped: bottle green with a gold hairline engraved 3px inside the edge; the rule brightens on hover. */
   .btn-primary {
-    @apply btn bg-ink text-paper hover:bg-ink-soft;
+    @apply btn bg-bottle text-paper;
+    box-shadow: inset 0 0 0 3px #1f3a2e, inset 0 0 0 4px rgb(205 182 132 / 0.38);
   }
-  /* Bracket-cornered ghost button: four crop marks instead of a box. */
+  .btn-primary:hover:not(:disabled) {
+    background-color: #152920;
+    box-shadow: inset 0 0 0 3px #152920, inset 0 0 0 4px #cdb684;
+  }
+  /* The answer to the primary: a claret hairline, no fill. */
   .btn-ghost {
-    @apply btn text-ink hover:bg-ink/5;
-    --tick: 7px;
-    background-image:
-      linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
-      linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
-      linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
-      linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
-    background-repeat: no-repeat;
-    background-size:
-      var(--tick) 1px, 1px var(--tick), var(--tick) 1px, 1px var(--tick),
-      var(--tick) 1px, 1px var(--tick), var(--tick) 1px, 1px var(--tick);
-    background-position:
-      left top, left top, right top, right top,
-      left bottom, left bottom, right bottom, right bottom;
+    @apply btn text-claret border border-claret/50;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgb(94 26 36 / 0.05);
+    border-color: #5e1a24;
+  }
+  /* For dark grounds (the share sheet, the footer). */
+  .btn-light {
+    @apply btn bg-paper text-bottle;
+    box-shadow: inset 0 0 0 3px #f5f0e6, inset 0 0 0 4px rgb(168 138 79 / 0.5);
+  }
+  .btn-light:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 3px #f5f0e6, inset 0 0 0 4px #a88a4f;
+  }
+
+  /* Fine-line meter: a hairline track, a 2px bar, and a tick where it ends. */
+  .meter {
+    @apply relative h-[2px] bg-line;
+  }
+  .meter > span {
+    @apply absolute inset-y-0 left-0 bg-bottle;
+  }
+  .meter > span::after {
+    content: '';
+    position: absolute;
+    right: -0.5px;
+    top: -4px;
+    width: 1px;
+    height: 10px;
+    background: #1f3a2e;
+  }
+
+  /* One quiet arrival per page: the sheet settles in, nothing else moves. */
+  .settle {
+    animation: settle 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@layer utilities {
+  /* Every ivory surface is card stock. */
+  .bg-paper {
+    background-image: var(--grain);
   }
 }
 
@@ -183,6 +280,17 @@
   to {
     filter: saturate(0.82) brightness(0.74) contrast(1.04) blur(0);
     transform: scale(1.02);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.001;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -202,7 +310,7 @@
   html, body {
     background: #ffffff !important;
   }
-  .sheet {
+  .sheet, .bg-paper {
     background: #ffffff !important;
     border: 0 !important;
   }

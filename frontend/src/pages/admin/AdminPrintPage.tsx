@@ -72,7 +72,7 @@ export function AdminPrintPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {matches.map((m) => (
             <div key={m.id} className="bg-white border-2 border-ink/30 rounded-2xl p-5 break-inside-avoid">
-              <p className="text-xs font-mono text-bloom-dark">
+              <p className="text-xs font-mono text-claret-dark">
                 {m.table_label || `Table ${m.table_number}`}
               </p>
               <p className="font-display text-xl font-medium text-ink mt-1">
@@ -89,12 +89,12 @@ export function AdminPrintPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {participants.map((p) => (
             <div key={p.participant_code} className="bg-paper border border-line rounded-2xl p-5 break-inside-avoid">
-              <div className="flex justify-between items-center text-xs font-bold text-bloom-dark">
+              <div className="flex justify-between items-center text-xs font-bold text-claret-dark">
                 <span>Four of a Kind</span>
                 <span>{p.participant_code}</span>
               </div>
               <p className="font-display text-2xl font-medium text-ink mt-2">{p.preferred_name}</p>
-              <p className="text-xs font-semibold text-bloom-dark mt-0.5">{p.archetype || 'Interests-First Profile'}</p>
+              <p className="text-xs font-semibold text-claret-dark mt-0.5">{p.archetype || 'Interests-First Profile'}</p>
               <p className="text-[11px] text-ink/75 mt-2">{p.interests.join(' · ')}</p>
             </div>
           ))}

@@ -285,7 +285,7 @@ export function AdminMatchingPage() {
             title="Table capacity"
             className="w-16 px-2.5 py-2 rounded-xl border border-line bg-white"
           />
-          <button type="submit" className="inline-flex items-center gap-1 bg-bloom text-white px-3 py-2 rounded-xl font-semibold">
+          <button type="submit" className="inline-flex items-center gap-1 bg-claret text-white px-3 py-2 rounded-xl font-semibold">
             <Plus className="w-3.5 h-3.5" /> Add Round
           </button>
         </form>
@@ -299,7 +299,7 @@ export function AdminMatchingPage() {
               <h2 className="font-display text-xl font-medium text-ink">Compatibility Weights</h2>
               <span
                 className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                  Math.abs(weightSum - 100) < 0.01 ? 'bg-moss-tint text-ink' : 'bg-red-100 text-red-800'
+                  Math.abs(weightSum - 100) < 0.01 ? 'bg-bottle-tint text-ink' : 'bg-red-100 text-red-800'
                 }`}
               >
                 Total: {weightSum}%
@@ -404,7 +404,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('lock')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bloom text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-claret text-white"
                 >
                   <Lock className="w-4 h-4" /> Lock Matches
                 </button>
@@ -413,7 +413,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('publish')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bloom-dark text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-claret-dark text-white"
                 >
                   <Send className="w-4 h-4" /> Publish to Participants
                 </button>
@@ -422,7 +422,7 @@ export function AdminMatchingPage() {
                 <button
                   type="button"
                   onClick={() => transitionRound('unpublish')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-line text-bloom-dark"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-line text-claret-dark"
                 >
                   <Unlock className="w-4 h-4" /> Return to Draft
                 </button>
@@ -430,7 +430,7 @@ export function AdminMatchingPage() {
             </div>
 
             {message && (
-              <div className="text-xs bg-moss-tint border border-moss/30 text-ink rounded-xl px-4 py-2.5 font-medium">
+              <div className="text-xs bg-bottle-tint border border-bottle/30 text-ink rounded-xl px-4 py-2.5 font-medium">
                 {message}
               </div>
             )}
@@ -444,7 +444,7 @@ export function AdminMatchingPage() {
             {currentRound.status === 'draft' && matches.length >= 2 && (
               <form onSubmit={handleSwap} className="pt-3 border-t border-mist space-y-2">
                 <p className="text-xs font-bold text-ink flex items-center gap-1.5">
-                  <ArrowLeftRight className="w-3.5 h-3.5 text-bloom" /> Manual Constraint-Checked Swap
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-claret" /> Manual Constraint-Checked Swap
                 </p>
                 <div className="grid sm:grid-cols-3 gap-2 text-xs">
                   <select
@@ -556,7 +556,7 @@ export function AdminMatchingPage() {
                   {(m.members || []).map((mem) => `${mem.participant_code} (${mem.preferred_name})`).join(' ↔ ') ||
                     `${(m as unknown as { member_ids?: string[] }).member_ids?.length || 2} participants`}
                 </td>
-                <td className="px-4 py-3 font-bold text-bloom-dark">{m.compatibility_score}%</td>
+                <td className="px-4 py-3 font-bold text-claret-dark">{m.compatibility_score}%</td>
                 <td className="px-4 py-3 text-ink/80 max-w-md">{m.explanation_template}</td>
                 <td className="px-4 py-3 text-right">
                   <button

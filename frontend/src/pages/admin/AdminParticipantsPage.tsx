@@ -125,7 +125,7 @@ export function AdminParticipantsPage() {
       <div className="bg-paper border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-bloom absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-claret absolute left-3 top-2.5" />
             <input
               type="text"
               value={search}
@@ -182,8 +182,8 @@ export function AdminParticipantsPage() {
                       p.status === 'withdrawn'
                         ? 'bg-red-100 text-red-800'
                         : p.checked_in
-                        ? 'bg-moss-tint text-ink'
-                        : 'bg-mist text-bloom-dark'
+                        ? 'bg-bottle-tint text-ink'
+                        : 'bg-mist text-claret-dark'
                     }`}
                   >
                     {p.status === 'withdrawn' ? 'Withdrawn' : p.checked_in ? 'Checked In' : p.status}
@@ -193,7 +193,7 @@ export function AdminParticipantsPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(p)}
-                    className="text-bloom-dark font-semibold hover:underline"
+                    className="text-claret-dark font-semibold hover:underline"
                   >
                     {p.questionnaire_complete ? 'Inspect Profile' : 'Incomplete'}
                   </button>
@@ -208,7 +208,7 @@ export function AdminParticipantsPage() {
                     type="button"
                     onClick={() => toggleCheckIn(p)}
                     disabled={p.status === 'withdrawn'}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-line font-semibold hover:bg-moss-tint disabled:opacity-40"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-line font-semibold hover:bg-bottle-tint disabled:opacity-40"
                   >
                     <UserCheck className="w-3.5 h-3.5" /> {p.checked_in ? 'Uncheck' : 'Check In'}
                   </button>
@@ -260,7 +260,7 @@ export function AdminParticipantsPage() {
       {/* Do-Not-Pair Exclusions */}
       <div className="bg-paper border border-line rounded-3xl p-6 space-y-4">
         <h2 className="font-display text-xl font-medium text-ink flex items-center gap-2">
-          <Ban className="w-5 h-5 text-bloom" /> Do-Not-Pair Exclusions
+          <Ban className="w-5 h-5 text-claret" /> Do-Not-Pair Exclusions
         </h2>
         <form onSubmit={addExclusion} className="grid sm:grid-cols-4 gap-3 text-xs">
           <select

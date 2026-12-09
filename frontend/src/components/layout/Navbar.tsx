@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { Crosshairs, EVENT_NAME, Mark } from '../brand/Brand'
+import { EVENT_NAME, Mark, Wordmark } from '../brand/Brand'
 
 export function Navbar() {
   const { user, participant, signOut } = useAuth()
@@ -31,11 +31,10 @@ export function Navbar() {
 
   return (
     <header className="sheet sticky top-2 sm:top-5 z-40 no-print">
-      <Crosshairs />
-      <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label={`${EVENT_NAME}, home`}>
-          <Mark />
-          <span className="font-display text-[17px] font-medium tracking-[-0.03em] text-ink">{EVENT_NAME}</span>
+      <div className="h-16 px-3 sm:px-5 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-3 shrink-0" aria-label={`${EVENT_NAME}, home`}>
+          <Mark className="w-9 h-9 text-[15px]" />
+          <Wordmark className="text-[15px]" />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-5 mr-auto ml-6" aria-label="Main navigation">
@@ -44,10 +43,10 @@ export function Navbar() {
               key={l.to}
               to={l.to}
               aria-current={isActive(l.to) ? 'page' : undefined}
-              className={`text-[13px] transition-colors ${
+              className={`label-caps transition-colors duration-300 ${
                 isActive(l.to)
-                  ? 'text-ink underline decoration-bloom decoration-[1.5px] underline-offset-[6px]'
-                  : 'text-ink/60 hover:text-ink'
+                  ? 'text-ink underline decoration-gold underline-offset-[7px]'
+                  : 'text-ink/65 hover:text-claret'
               }`}
             >
               {l.label}
@@ -59,7 +58,7 @@ export function Navbar() {
           {user ? (
             <>
               {participant && (
-                <span className="font-mono text-xs text-ink/70 px-2 py-1 bg-mist" title="Your guest code">
+                <span className="font-mono text-xs text-ink/75 px-2.5 py-1 border border-line" title="Your guest code">
                   {participant.participant_code}
                 </span>
               )}
@@ -94,13 +93,13 @@ export function Navbar() {
                 to={l.to}
                 onClick={() => setOpen(false)}
                 aria-current={isActive(l.to) ? 'page' : undefined}
-                className={`py-2.5 text-[15px] border-b border-mist last:border-0 ${
-                  isActive(l.to) ? 'text-ink font-medium' : 'text-ink/70'
+                className={`py-3 label-caps text-xs border-b border-mist last:border-0 ${
+                  isActive(l.to) ? 'text-claret' : 'text-ink/70'
                 }`}
               >
                 {l.label}
                 {l.to === '/dashboard' && participant && (
-                  <span className="font-mono text-xs text-ink/55 ml-2">{participant.participant_code}</span>
+                  <span className="font-mono normal-case tracking-normal text-xs text-ink/55 ml-2">{participant.participant_code}</span>
                 )}
               </Link>
             ))}

@@ -4,7 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
-import { Crosshairs, MeadowBackground } from './components/brand/Brand'
+import { MeadowBackground } from './components/brand/Brand'
 import { OrganiserRoute, ProtectedRoute } from './components/layout/ProtectedRoute'
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
@@ -105,8 +105,7 @@ function PageSheet({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   if (pathname === '/') return <main className="flex-1">{children}</main>
   return (
-    <main className="sheet border-t-0 flex-1 mb-2 sm:mb-5">
-      <Crosshairs />
+    <main className="sheet frame border-t-0 flex-1 mb-2 sm:mb-5">
       {children}
     </main>
   )

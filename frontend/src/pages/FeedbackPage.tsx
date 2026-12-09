@@ -77,7 +77,7 @@ export function FeedbackPage() {
             aria-label={`${label}: ${n} out of 5`}
             className={`w-10 h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-colors ${
               value >= n
-                ? 'bg-ink text-paper border-ink'
+                ? 'bg-bottle text-paper border-ink'
                 : 'bg-white text-ink/60 border-line'
             }`}
           >
@@ -92,7 +92,7 @@ export function FeedbackPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
         <div className="bg-paper border border-line rounded-3xl p-8 space-y-3 shadow-cafe">
-          <CheckCircle2 className="w-10 h-10 text-moss mx-auto" />
+          <CheckCircle2 className="w-10 h-10 text-bottle mx-auto" />
           <h1 className="font-display text-3xl font-medium text-ink">Thank You for Sharing!</h1>
           <p className="text-sm text-ink/80">
             Your answers help organisers plan the next event and change how we seat people.
@@ -177,7 +177,7 @@ export function FeedbackPage() {
 
         <button
           type="submit"
-          className="w-full bg-ink font-mono text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-ink-soft transition-colors"
+          className="w-full bg-bottle label-caps text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-bottle-dark transition-colors"
         >
           Submit Feedback
         </button>

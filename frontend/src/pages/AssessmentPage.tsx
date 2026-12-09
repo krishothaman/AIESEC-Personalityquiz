@@ -219,9 +219,9 @@ export function AssessmentPage() {
           <button
             type="button"
             onClick={() => setSection('personality')}
-            className={`px-3.5 py-1.5 rounded-full border ${
+            className={`px-3.5 py-1.5 border ${
               section === 'personality'
-                ? 'bg-ink text-paper border-ink'
+                ? 'bg-bottle text-paper border-ink'
                 : 'bg-paper text-ink/70 border-line'
             }`}
           >
@@ -231,9 +231,9 @@ export function AssessmentPage() {
         <button
           type="button"
           onClick={() => setSection('preferences')}
-          className={`px-3.5 py-1.5 rounded-full border ${
+          className={`px-3.5 py-1.5 border ${
             section === 'preferences'
-              ? 'bg-ink text-paper border-ink'
+              ? 'bg-bottle text-paper border-ink'
               : 'bg-paper text-ink/70 border-line'
           }`}
         >
@@ -242,9 +242,9 @@ export function AssessmentPage() {
         <button
           type="button"
           onClick={() => setSection('interests')}
-          className={`px-3.5 py-1.5 rounded-full border ${
+          className={`px-3.5 py-1.5 border ${
             section === 'interests'
-              ? 'bg-ink text-paper border-ink'
+              ? 'bg-bottle text-paper border-ink'
               : 'bg-paper text-ink/70 border-line'
           }`}
         >
@@ -256,13 +256,13 @@ export function AssessmentPage() {
       {section === 'personality' && needsPersonality && (
         <div className="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6">
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-bloom-dark">
+            <div className="flex items-center justify-between text-xs font-semibold text-claret-dark">
               <span>Question {qIndex + 1} of {MINI_IPIP_QUESTIONS.length}</span>
               <span>{Math.round(((qIndex + 1) / MINI_IPIP_QUESTIONS.length) * 100)}%</span>
             </div>
-            <div className="h-2 rounded-full bg-mist overflow-hidden" role="progressbar" aria-valuenow={qIndex + 1} aria-valuemin={1} aria-valuemax={12}>
+            <div className="h-2 bg-mist overflow-hidden" role="progressbar" aria-valuenow={qIndex + 1} aria-valuemin={1} aria-valuemax={12}>
               <div
-                className="h-full bg-ink transition-all duration-300"
+                className="h-full bg-bottle transition-all duration-300"
                 style={{ width: `${((qIndex + 1) / MINI_IPIP_QUESTIONS.length) * 100}%` }}
               />
             </div>
@@ -278,7 +278,7 @@ export function AssessmentPage() {
               className="space-y-6 pt-2"
             >
               <div>
-                <p className="text-xs font-mono text-ink/60 font-semibold mb-2">
+                <p className="text-xs label-caps text-ink/60 font-semibold mb-2">
                   How accurately does this describe you in general?
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink">
@@ -298,13 +298,13 @@ export function AssessmentPage() {
                       onClick={() => selectLikert(opt.value)}
                       className={`w-full text-left px-4 py-3.5 rounded-2xl border flex items-center justify-between transition-all ${
                         selected
-                          ? 'bg-ink text-paper border-ink shadow-sm'
-                          : 'bg-white text-ink border-line hover:border-bloom hover:bg-paper-2'
+                          ? 'bg-bottle text-paper border-ink shadow-sm'
+                          : 'bg-white text-ink border-line hover:border-claret hover:bg-paper-2'
                       }`}
                     >
                       <span className="flex items-center gap-3 text-sm font-medium">
                         <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                          className={`w-7 h-7 flex items-center justify-center text-xs font-bold ${
                             selected ? 'bg-paper text-ink' : 'bg-mist text-ink'
                           }`}
                         >
@@ -342,7 +342,7 @@ export function AssessmentPage() {
               type="button"
               disabled={saving}
               onClick={nextQuestion}
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-ink font-mono text-[13px] font-medium text-paper hover:bg-ink-soft disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-bottle label-caps text-[13px] font-medium text-paper hover:bg-bottle-dark disabled:opacity-60"
             >
               {qIndex === MINI_IPIP_QUESTIONS.length - 1 ? (saving ? 'Saving…' : 'Continue to Preferences') : 'Next'}
               <ArrowRight className="w-4 h-4" />
@@ -384,7 +384,7 @@ export function AssessmentPage() {
                       aria-pressed={active}
                       className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors ${
                         active
-                          ? 'bg-ink text-paper border-ink'
+                          ? 'bg-bottle text-paper border-ink'
                           : 'bg-white text-ink border-line hover:bg-paper-2'
                       }`}
                     >
@@ -438,7 +438,7 @@ export function AssessmentPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-ink font-mono text-[13px] font-medium text-paper px-6 py-3 rounded-xl hover:bg-ink-soft disabled:opacity-60"
+              className="inline-flex items-center gap-2 bg-bottle label-caps text-[13px] font-medium text-paper px-6 py-3 rounded-xl hover:bg-bottle-dark disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Save & Choose Interests'}
               <ArrowRight className="w-4 h-4" />
@@ -462,10 +462,10 @@ export function AssessmentPage() {
             </div>
             <span
               aria-live="polite"
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+              className={`px-3.5 py-1.5 text-xs font-bold border ${
                 selectedSlugs.length === 3
-                  ? 'bg-moss-tint text-ink border-moss/40'
-                  : 'bg-mist text-bloom-dark border-line'
+                  ? 'bg-bottle-tint text-ink border-bottle/40'
+                  : 'bg-mist text-claret-dark border-line'
               }`}
             >
               {selectedSlugs.length} / 3 selected
@@ -484,12 +484,12 @@ export function AssessmentPage() {
                   aria-pressed={selected}
                   className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 min-h-[92px] ${
                     selected
-                      ? 'bg-ink text-paper border-ink shadow-sm'
-                      : 'bg-white text-ink border-line hover:border-bloom hover:bg-paper-2'
+                      ? 'bg-bottle text-paper border-ink shadow-sm'
+                      : 'bg-white text-ink border-line hover:border-claret hover:bg-paper-2'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
-                    <Icon className={`w-5 h-5 ${selected ? 'text-bloom-light' : 'text-bloom'}`} />
+                    <Icon className={`w-5 h-5 ${selected ? 'text-claret-light' : 'text-claret'}`} />
                     {selected && <Check className="w-4 h-4" />}
                   </div>
                   <span className="text-xs font-semibold leading-snug">{item.label}</span>
@@ -574,7 +574,7 @@ export function AssessmentPage() {
             <button
               type="submit"
               disabled={saving || selectedSlugs.length !== 3}
-              className="inline-flex items-center gap-2 bg-bloom-dark text-white font-semibold px-6 py-3 rounded-xl hover:bg-ink disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-claret-dark text-white font-semibold px-6 py-3 rounded-xl hover:bg-bottle disabled:opacity-50"
             >
               {saving ? 'Generating Profile…' : 'View My Café Profile'}
               <ArrowRight className="w-4 h-4" />

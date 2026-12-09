@@ -157,7 +157,7 @@ export function AdminOverviewPage() {
           <h2 className="font-display text-xl font-medium text-ink">Conversation Preferences</h2>
           <div className="grid sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <p className="font-bold text-bloom-dark uppercase mb-2">Depth</p>
+              <p className="font-bold text-claret-dark uppercase mb-2">Depth</p>
               {data.conversation_preferences.depth.map((d) => (
                 <div key={d.name} className="flex justify-between py-1 border-b border-mist">
                   <span className="capitalize">{d.name}</span>
@@ -166,7 +166,7 @@ export function AdminOverviewPage() {
               ))}
             </div>
             <div>
-              <p className="font-bold text-bloom-dark uppercase mb-2">Pace</p>
+              <p className="font-bold text-claret-dark uppercase mb-2">Pace</p>
               {data.conversation_preferences.pace.map((d) => (
                 <div key={d.name} className="flex justify-between py-1 border-b border-mist">
                   <span className="capitalize">{d.name}</span>
@@ -175,7 +175,7 @@ export function AdminOverviewPage() {
               ))}
             </div>
             <div>
-              <p className="font-bold text-bloom-dark uppercase mb-2">Goals</p>
+              <p className="font-bold text-claret-dark uppercase mb-2">Goals</p>
               {data.conversation_preferences.goals.map((d) => (
                 <div key={d.name} className="flex justify-between py-1 border-b border-mist">
                   <span className="capitalize">{d.name.replace('_', ' ')}</span>
@@ -200,7 +200,7 @@ export function AdminOverviewPage() {
                     <span>
                       {req.participant_code} ({req.preferred_name}) — {req.request_type}
                     </span>
-                    <span className="uppercase text-bloom-dark">{req.status}</span>
+                    <span className="uppercase text-claret-dark">{req.status}</span>
                   </div>
                   {req.message && <p className="text-ink/75 mt-1">{req.message}</p>}
                 </li>
@@ -214,7 +214,7 @@ export function AdminOverviewPage() {
       <form onSubmit={saveEventConfig} className="bg-paper border border-line rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-medium text-ink">Configurable Event Information</h2>
-          {savedMsg && <span className="text-xs font-semibold text-moss">{savedMsg}</span>}
+          {savedMsg && <span className="text-xs font-semibold text-bottle">{savedMsg}</span>}
         </div>
         <div className="grid sm:grid-cols-3 gap-4 text-sm">
           <div>

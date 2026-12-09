@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check, Minus, Plus } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
-import { Crosshairs, EVENT_NAME } from '../components/brand/Brand'
+import { EVENT_NAME, Ornament, Suit, SUITS } from '../components/brand/Brand'
 
 interface PublicEvent {
   name: string
@@ -110,14 +110,13 @@ export function LandingPage() {
   return (
     <div className="pb-2 sm:pb-5">
       {/* Hero */}
-      <section className="sheet border-t-0 overflow-hidden">
-        <Crosshairs />
-        <div className="dots absolute inset-y-0 right-0 w-2/3 pointer-events-none" aria-hidden="true" />
-        <div className="relative grid lg:grid-cols-[1fr_340px] gap-10 lg:gap-16 px-5 sm:px-10 lg:px-14 pt-14 pb-12 sm:pt-20 sm:pb-16">
+      <section className="sheet frame border-t-0 overflow-hidden">
+                <div className="relative grid lg:grid-cols-[1fr_340px] gap-10 lg:gap-16 px-5 sm:px-10 lg:px-14 pt-14 pb-12 sm:pt-20 sm:pb-16">
           <div>
-            <h1 className="font-display text-[clamp(3rem,8vw,5.75rem)] font-medium leading-[0.95] text-ink">
-              {EVENT_NAME}
+            <h1 className="font-display text-[clamp(3rem,8vw,5.5rem)] font-medium leading-[0.95] text-ink">
+              Four <em className="italic font-normal">of&nbsp;a</em> Kind
             </h1>
+            <Ornament suit="spade" className="max-w-[220px] mt-6" />
             <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.25rem)] font-normal leading-[1.12] text-ink/80 mt-5 max-w-xl">
               {eventInfo.headline}
             </h2>
@@ -143,7 +142,7 @@ export function LandingPage() {
               ['Who', 'Adults 18+'],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[72px_1fr] gap-3 px-4 py-3 border-b border-line last:border-0">
-                <dt className="font-mono text-xs text-ink/55 pt-0.5">{k}</dt>
+                <dt className="label-caps text-xs text-ink/55 pt-0.5">{k}</dt>
                 <dd className="text-ink">{v}</dd>
               </div>
             ))}
@@ -157,27 +156,27 @@ export function LandingPage() {
         aria-label="Example table card"
       >
         <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
-        <figure className="relative w-full max-w-[420px] bg-paper shadow-cafe border border-line">
-          <Crosshairs className="text-paper/80" />
+        <figure className="relative w-full max-w-[420px] bg-paper frame shadow-cafe border border-line">
           <div className="flex items-center justify-between px-5 py-3 border-b border-line">
-            <span className="font-mono text-xs text-ink/60">Your table</span>
-            <span className="font-mono text-xs text-ink/45">Example</span>
+            <span className="flourish text-lg text-ink/75">Your table</span>
+            <span className="label-caps text-xs text-ink/45">Example</span>
           </div>
           <div className="px-5 pt-5 pb-6">
-            <p className="font-display text-5xl font-medium tracking-[-0.04em] text-ink tabular">
-              Table {SAMPLE_TABLE.number}
+            <p className="flex items-baseline gap-3 text-ink">
+              <span className="label-caps text-ink/60">Table</span>
+              <span className="flourish text-7xl leading-none">{SAMPLE_TABLE.number}</span>
             </p>
             <ul className="grid grid-cols-2 gap-px bg-line border border-line mt-5">
               {SAMPLE_TABLE.seats.map((name, i) => (
                 <li key={name} className="bg-paper px-3 py-2.5 flex items-center gap-2 text-sm">
-                  <span className={`w-2 h-2 shrink-0 ${i === 0 ? 'bg-bloom' : 'bg-ink/25'}`} aria-hidden="true" />
+                  <Suit name={SUITS[i]} className={`w-3 h-3 ${i === 0 ? 'text-claret' : 'text-gold'}`} />
                   <span className={i === 0 ? 'font-medium text-ink' : 'text-ink/80'}>{name}</span>
                 </li>
               ))}
             </ul>
-            <p className="font-mono text-xs text-ink/55 mt-5">You have in common</p>
+            <p className="label-caps text-xs text-ink/55 mt-5">You have in common</p>
             <p className="text-sm text-ink mt-1">{SAMPLE_TABLE.shared.join(' · ')}</p>
-            <p className="font-mono text-xs text-ink/55 mt-4">Start with</p>
+            <p className="label-caps text-xs text-ink/55 mt-4">Start with</p>
             <p className="text-[15px] text-ink mt-1 leading-snug">“{SAMPLE_TABLE.starter}”</p>
           </div>
           <figcaption className="sr-only">
@@ -187,8 +186,7 @@ export function LandingPage() {
       </section>
 
       {/* About + how it works */}
-      <section id="how-it-works" className="sheet border-t-0 scroll-mt-24">
-        <Crosshairs />
+      <section id="how-it-works" className="sheet frame border-t-0 scroll-mt-24">
         <div className="grid lg:grid-cols-2">
           <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
             <h2 className="font-display text-3xl sm:text-[40px] font-medium leading-[1.06] text-ink max-w-md">
@@ -208,7 +206,7 @@ export function LandingPage() {
             <ol className="mt-6 border-t border-line">
               {STEPS.map((step, i) => (
                 <li key={step.title} className="grid grid-cols-[36px_1fr] gap-3 py-5 border-b border-line">
-                  <span className="font-mono text-sm text-ink/45 tabular">{i + 1}</span>
+                  <span className="flourish text-2xl leading-none text-claret">{i + 1}</span>
                   <div>
                     <h3 className="text-[17px] font-medium text-ink tracking-[-0.02em]">{step.title}</h3>
                     <p className="text-sm text-ink/70 mt-1 leading-relaxed">{step.text}</p>
@@ -221,8 +219,7 @@ export function LandingPage() {
       </section>
 
       {/* What to expect + the night itself */}
-      <section className="sheet border-t-0">
-        <Crosshairs />
+      <section className="sheet frame border-t-0">
         <div className="grid lg:grid-cols-2">
           <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
             <h2 className="font-display text-3xl sm:text-[40px] font-medium leading-[1.06] text-ink max-w-md">
@@ -231,7 +228,7 @@ export function LandingPage() {
             <ul className="mt-8 space-y-5">
               {PROMISES.map(([lead, rest]) => (
                 <li key={lead} className="flex gap-3">
-                  <Check className="w-4 h-4 text-bloom shrink-0 mt-1" strokeWidth={2.25} />
+                  <Check className="w-4 h-4 text-claret shrink-0 mt-1" strokeWidth={2.25} />
                   <p className="text-ink/75 leading-relaxed">
                     <span className="font-medium text-ink">{lead}</span> {rest}
                   </p>
@@ -244,7 +241,7 @@ export function LandingPage() {
             <dl className="mt-6 border-t border-line">
               {ON_THE_DAY.map(([when, what]) => (
                 <div key={when} className="grid grid-cols-[88px_1fr] gap-3 py-5 border-b border-line">
-                  <dt className="font-mono text-sm text-bloom-dark">{when}</dt>
+                  <dt className="flourish text-xl text-claret">{when}</dt>
                   <dd className="text-ink/75 leading-relaxed">{what}</dd>
                 </div>
               ))}
@@ -254,8 +251,7 @@ export function LandingPage() {
       </section>
 
       {/* About AIESEC + FAQ */}
-      <section className="sheet border-t-0">
-        <Crosshairs />
+      <section className="sheet frame border-t-0">
         <div className="grid lg:grid-cols-[1fr_1.4fr]">
           <div className="px-5 sm:px-10 lg:px-14 py-12 sm:py-16 lg:border-r border-line">
             <h2 className="font-display text-2xl font-medium text-ink">Who’s hosting</h2>
@@ -279,7 +275,7 @@ export function LandingPage() {
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                       aria-expanded={isOpen}
                       aria-controls={panelId}
-                      className="w-full py-4 text-left flex items-center justify-between gap-4 text-[15px] font-medium text-ink hover:text-bloom-dark transition-colors"
+                      className="w-full py-4 text-left flex items-center justify-between gap-4 text-[15px] font-medium text-ink hover:text-claret-dark transition-colors"
                     >
                       <span>{item.q}</span>
                       {isOpen ? <Minus className="w-4 h-4 shrink-0" /> : <Plus className="w-4 h-4 shrink-0" />}
@@ -300,8 +296,8 @@ export function LandingPage() {
       {/* Closing call, back over the meadow */}
       <section className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-16 sm:py-24 flex justify-center">
         <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
-        <div className="relative w-full max-w-xl bg-paper border border-line shadow-cafe px-6 sm:px-10 py-10 text-center">
-          <Crosshairs className="text-paper/80" />
+        <div className="relative w-full max-w-xl bg-paper frame border border-line shadow-cafe px-6 sm:px-10 py-10 text-center">
+          <Ornament suit="heart" className="max-w-[180px] mx-auto mb-6" />
           <h2 className="font-display text-3xl sm:text-4xl font-medium leading-[1.08] text-ink">
             Ready to pull up a chair?
           </h2>

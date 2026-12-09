@@ -6,7 +6,7 @@ export function PrivacyCodePage() {
     <div className="max-w-3xl mx-auto px-4 py-12 space-y-8">
       <div className="bg-paper border border-line rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
         <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-moss-tint text-ink flex items-center justify-center">
+          <span className="w-10 h-10 rounded-xl bg-bottle-tint text-ink flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />
           </span>
           <div>
@@ -17,7 +17,7 @@ export function PrivacyCodePage() {
 
         <section className="space-y-2 text-sm text-ink/85 leading-relaxed">
           <h2 className="font-display text-xl font-medium text-ink flex items-center gap-2">
-            <Lock className="w-4 h-4 text-bloom" /> How Your Data Is Used
+            <Lock className="w-4 h-4 text-claret" /> How Your Data Is Used
           </h2>
           <p>
             We collect your registration details, conversation preferences and three interests, plus your answers to the 12 Mini-IPIP questions if you agree to answer them. We use this only to organise seating and accessibility for this event.
@@ -44,11 +44,11 @@ export function PrivacyCodePage() {
 
         <section className="space-y-2 text-sm text-ink/85 leading-relaxed pt-4 border-t border-mist">
           <h2 className="font-display text-xl font-medium text-ink flex items-center gap-2">
-            <Trash2 className="w-4 h-4 text-bloom" /> Your Rights &amp; Data Deletion
+            <Trash2 className="w-4 h-4 text-claret" /> Your Rights &amp; Data Deletion
           </h2>
           <p>
             You can update your sharing permissions, hide or change your displayed archetype, or permanently delete your participant record at any time from your{' '}
-            <Link to="/dashboard" className="text-bloom-dark underline font-medium">
+            <Link to="/dashboard" className="text-claret-dark underline font-medium">
               Participant Dashboard
             </Link>
             .

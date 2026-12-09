@@ -79,7 +79,7 @@ export function RegisterPage() {
     <div className="max-w-2xl mx-auto px-4 py-12">
       <div className="bg-paper border border-line rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
         <div>
-          <span className="text-xs font-mono text-bloom-dark">
+          <span className="text-xs label-caps text-claret-dark">
             Step 1: Your Details
           </span>
           <h1 className="font-display text-3xl font-medium text-ink mt-1">
@@ -183,9 +183,9 @@ export function RegisterPage() {
                     type="button"
                     onClick={() => toggleLanguage(lang)}
                     aria-pressed={selected}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
                       selected
-                        ? 'bg-ink text-paper border-ink'
+                        ? 'bg-bottle text-paper border-ink'
                         : 'bg-white text-ink border-line hover:bg-paper-2'
                     }`}
                   >
@@ -221,15 +221,15 @@ export function RegisterPage() {
               />
               <span className="text-sm text-ink">
                 <strong>I agree to the Event Code of Conduct *</strong> I’ll treat everyone with respect, and I understand this is not a dating event.{' '}
-                <Link to="/privacy#conduct" className="text-bloom-dark underline">
+                <Link to="/privacy#conduct" className="text-claret-dark underline">
                   Read full Code
                 </Link>
               </span>
             </label>
 
-            <div className="bg-moss-tint/70 border border-moss/30 rounded-2xl p-4 space-y-3">
-              <p className="text-xs font-mono text-ink flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-bloom-dark" /> Optional Consent Preferences
+            <div className="bg-bottle-tint/70 border border-bottle/30 rounded-2xl p-4 space-y-3">
+              <p className="text-xs label-caps text-ink flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-claret-dark" /> Optional Consent Preferences
               </p>
 
               <label className="flex items-start gap-3 cursor-pointer">
@@ -267,7 +267,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-ink font-mono text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-ink-soft transition-colors disabled:opacity-60"
+            className="w-full bg-bottle label-caps text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-bottle-dark transition-colors disabled:opacity-60"
           >
             {submitting ? 'Registering…' : 'Complete Registration & Continue'}
           </button>

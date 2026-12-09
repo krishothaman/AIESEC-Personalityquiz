@@ -62,17 +62,17 @@ export function AdminAuditFeedbackPage() {
             </div>
             <div className="bg-white rounded-2xl p-4 border border-line">
               <p className="text-[11px] font-semibold text-ink/70">Meaningful Connection</p>
-              <p className="font-display text-2xl font-medium text-moss">{feedback.meaningful_connection_rate}%</p>
+              <p className="font-display text-2xl font-medium text-bottle">{feedback.meaningful_connection_rate}%</p>
             </div>
             <div className="bg-white rounded-2xl p-4 border border-line">
               <p className="text-[11px] font-semibold text-ink/70">Attend Again</p>
-              <p className="font-display text-2xl font-medium text-bloom-dark">{feedback.would_attend_again_rate}%</p>
+              <p className="font-display text-2xl font-medium text-claret-dark">{feedback.would_attend_again_rate}%</p>
             </div>
           </div>
 
           {feedback.suggestions.length > 0 && (
             <div className="pt-2">
-              <h3 className="text-xs font-mono text-bloom-dark mb-2">Participant Suggestions</h3>
+              <h3 className="text-xs font-mono text-claret-dark mb-2">Participant Suggestions</h3>
               <ul className="space-y-1.5 text-xs text-ink/85">
                 {feedback.suggestions.map((s, idx) => (
                   <li key={idx} className="bg-white border border-line rounded-xl px-4 py-2.5">
@@ -92,7 +92,7 @@ export function AdminAuditFeedbackPage() {
           <p className="text-xs text-ink/75">
             Clears raw Mini-IPIP item answers whose configured retention period (default 30 days) has elapsed.
           </p>
-          {purgeMsg && <p className="text-xs font-semibold text-moss mt-1">{purgeMsg}</p>}
+          {purgeMsg && <p className="text-xs font-semibold text-bottle mt-1">{purgeMsg}</p>}
         </div>
         <button
           type="button"

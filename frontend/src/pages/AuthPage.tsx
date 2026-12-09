@@ -80,7 +80,7 @@ export function AuthPage() {
               Email address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-bloom absolute left-3.5 top-3.5" />
+              <Mail className="w-4 h-4 text-claret absolute left-3.5 top-3.5" />
               <input
                 id="auth-email"
                 type="email"
@@ -99,7 +99,7 @@ export function AuthPage() {
                 Password
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-bloom absolute left-3.5 top-3.5" />
+                <KeyRound className="w-4 h-4 text-claret absolute left-3.5 top-3.5" />
                 <input
                   id="auth-password"
                   type="password"
@@ -121,7 +121,7 @@ export function AuthPage() {
           )}
 
           {statusMsg && (
-            <div className="text-xs text-ink bg-moss-tint border border-moss/30 rounded-xl px-3.5 py-2.5">
+            <div className="text-xs text-ink bg-bottle-tint border border-bottle/30 rounded-xl px-3.5 py-2.5">
               {statusMsg}
             </div>
           )}
@@ -143,7 +143,7 @@ export function AuthPage() {
 
         {isDevLocalAuth && (
           <div className="pt-5 border-t border-line space-y-2.5">
-            <p className="text-xs text-ink/55 font-mono">
+            <p className="text-xs text-ink/55 label-caps">
               Local Dev Test Mode
             </p>
             <div className="grid grid-cols-2 gap-2">
