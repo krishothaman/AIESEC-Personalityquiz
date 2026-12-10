@@ -1,5 +1,5 @@
 // Shared marks of the Four of a Kind world: the monogram, the wordmark with its suit row,
-// drawn card suits, the gold ornament rule, and the meadow.
+// drawn card suits, the gold ornament rule, and the felt.
 
 export const EVENT_NAME = 'Four of a Kind'
 
@@ -79,18 +79,7 @@ export function Ornament({ suit = 'diamond', className = '' }: { suit?: SuitName
   )
 }
 
-/** The fixed meadow photo every page sits on. */
-export function MeadowBackground() {
-  return (
-    <div className="meadow" aria-hidden="true">
-      <img
-        src="/img/meadow.jpg"
-        srcSet="/img/meadow-sm.jpg 1100w, /img/meadow.jpg 2400w"
-        sizes="100vw"
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-      />
-    </div>
-  )
+/** The card-table felt every page sits on. */
+export function FeltBackground() {
+  return <div className="felt felt-fixed" aria-hidden="true" />
 }

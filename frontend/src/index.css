@@ -72,14 +72,16 @@
 @layer base {
   :root {
     color-scheme: light;
-    scrollbar-color: #5f7a6b #1b211a;
+    scrollbar-color: #5f7a6b #101d16;
     /* Faint card-stock grain, tinted from the ink so it warms rather than greys the ivory. */
+    /* The felt's nap: fine pale fibres at very low strength. */
+    --nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .82 0 0 0 0 .7 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .08 .11 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   html {
-    /* Shows while the meadow photo loads, and behind its edges. */
-    background-color: #1b211a;
+    /* The felt colour, behind the fixed felt layer and on overscroll. */
+    background-color: #101d16;
   }
 
   body {
@@ -136,39 +138,27 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #1b211a;
+    background: #101d16;
   }
   ::-webkit-scrollbar-thumb {
     background: #5f7a6b;
-    border: 2px solid #1b211a;
+    border: 2px solid #101d16;
   }
 }
 
 @layer components {
-  /* The meadow: one fixed photo behind every page, graded down to dusk. */
-  .meadow {
+  /* Card-table felt: deep bottle green with a fine nap, a lamp's warmth up top, and darker edges. */
+  .felt {
+    background-color: #182b21;
+    background-image:
+      radial-gradient(90% 60% at 50% 0%, rgb(205 182 132 / 0.09), transparent 70%),
+      radial-gradient(140% 110% at 50% 40%, transparent 45%, rgb(6 12 8 / 0.6) 100%),
+      var(--nap);
+  }
+  .felt-fixed {
     position: fixed;
     inset: 0;
     z-index: -1;
-    overflow: hidden;
-    background: #1b211a;
-  }
-  .meadow img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 60%;
-    filter: saturate(0.82) brightness(0.74) contrast(1.04);
-    transform: scale(1.02);
-    animation: fog-lift 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .meadow::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(120% 80% at 50% 0%, rgb(222 224 216 / 0.18), transparent 60%),
-      linear-gradient(180deg, rgb(20 24 20 / 0.15) 0%, rgb(20 24 20 / 0.05) 45%, rgb(14 17 14 / 0.6) 100%);
   }
 
   /* An ivory sheet of card stock laid over the photo. */
@@ -272,17 +262,6 @@
   }
 }
 
-@keyframes fog-lift {
-  from {
-    filter: saturate(0.5) brightness(1.05) blur(14px);
-    transform: scale(1.07);
-  }
-  to {
-    filter: saturate(0.82) brightness(0.74) contrast(1.04) blur(0);
-    transform: scale(1.02);
-  }
-}
-
 @keyframes settle {
   from {
     opacity: 0.001;
@@ -304,7 +283,7 @@
 }
 
 @media print {
-  .no-print, .meadow {
+  .no-print, .felt-fixed {
     display: none !important;
   }
   html, body {

@@ -4,7 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
-import { MeadowBackground } from './components/brand/Brand'
+import { FeltBackground } from './components/brand/Brand'
 import { OrganiserRoute, ProtectedRoute } from './components/layout/ProtectedRoute'
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
@@ -27,7 +27,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <div className="min-h-screen flex flex-col text-ink">
-            <MeadowBackground />
+            <FeltBackground />
             <div className="w-full max-w-[1240px] mx-auto px-2 sm:px-5 lg:px-8 pt-2 sm:pt-5 flex-1 flex flex-col">
               <Navbar />
               <PageSheet>
@@ -100,7 +100,7 @@ export function App() {
   )
 }
 
-/** Every page but the landing page sits on one pale sheet; the landing page lays out its own panels over the meadow. */
+/** Every page but the landing page sits on one pale sheet; the landing page lays out its own panels over the felt. */
 function PageSheet({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   if (pathname === '/') return <main className="flex-1">{children}</main>

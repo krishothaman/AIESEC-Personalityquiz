@@ -280,16 +280,12 @@ export function DashboardPage() {
 
                 {!isRevealed ? (
                   <div className="relative overflow-hidden px-6 py-12 sm:py-16 text-center">
-                    <img
-                      src="/img/meadow-sm.jpg"
-                      alt=""
-                      className="absolute inset-0 w-full h-full object-cover brightness-[0.55] saturate-[0.8]"
-                    />
+                    <div className="felt absolute inset-0" aria-hidden="true" />
                     <p className="relative font-display text-2xl sm:text-3xl font-medium text-paper">Your table is ready.</p>
                     <button
                       type="button"
                       onClick={() => setRevealedIds((prev) => ({ ...prev, [match.match_id]: true }))}
-                      className="relative btn bg-paper text-ink hover:bg-white mt-5 px-5 py-3"
+                      className="relative btn-light mt-5"
                     >
                       Show My Table
                     </button>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { EVENT_NAME, Wordmark } from '../brand/Brand'
 
-// The footer sits straight on the meadow, below the sheet, in ivory text over a dark scrim.
+// The footer sits straight on the felt, below the sheet, in ivory text over a dark scrim.
 export function Footer() {
   const link = 'transition-colors duration-300 hover:text-paper hover:underline decoration-gold-light'
   return (
@@ -41,12 +41,6 @@ export function Footer() {
           <span>{EVENT_NAME}</span>
           <span>Organised by AIESEC</span>
           <span>Adults 18+</span>
-          <span>
-            Photo:{' '}
-            <a href="https://unsplash.com/photos/purple-loosestrife-and-wildflowers-4IqTki_q8KI" className="underline hover:text-paper" target="_blank" rel="noreferrer">
-              Unsplash
-            </a>
-          </span>
         </div>
       </div>
     </footer>

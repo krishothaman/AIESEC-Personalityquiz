@@ -66,8 +66,8 @@ On 36 synthetic guests (10 runs), the worst table scored 49–59, and every tabl
 
 The site uses one visual style, shared by every page:
 
-- **Background:** a fixed photo of a dusky wildflower meadow (`frontend/public/img/meadow.jpg`, plus a smaller `meadow-sm.jpg` for phones), darkened in CSS so it reads gloomy. On first load it starts blurred and sharpens, like fog lifting. Photo from [Unsplash](https://unsplash.com/photos/purple-loosestrife-and-wildflowers-4IqTki_q8KI) (free Unsplash licence), credited in the footer.
-- **Pages:** pale paper panels with thin lines and small "+" marks at the corners, laid over the photo. The landing page and the dashboard's **Show My Table** panel open "windows" onto the meadow.
+- **Background:** deep bottle-green card-table felt drawn in CSS (fine noise "nap", a warm glow at the top, darker edges). No photo.
+- **Pages:** ivory card-stock sheets with a gold inner rule, laid over the felt. The landing page closes with an example table card beside the sign-up card, and the dashboard's **Show My Table** panel sits on the felt.
 - **Type:** Geist for text and headings, Geist Mono for buttons and small labels. Both are self-hosted in `frontend/public/fonts/`, so no Google Fonts request.
 - **Colours** (in `frontend/tailwind.config.ts`): `ink` (near-black), `paper`, `mist`, `line`, `bloom` (the dusty pink of the flowers) and `moss` (green).
 - **Buttons:** `btn-primary` (solid black) and `btn-ghost` (four corner brackets), defined in `frontend/src/index.css`.
@@ -95,9 +95,9 @@ AIESEC/
 │   ├── render.yaml              # Render deploy settings
 │   └── .env.example             # Template for backend settings
 └── frontend/
-    ├── src/components/brand/    # Logo, corner marks, meadow background
+    ├── src/components/brand/    # Logo, wordmark, suits, felt background
     ├── src/pages/               # Guest pages and organiser (admin) pages
-    ├── public/img, public/fonts # Meadow photo and fonts
+    ├── public/img, public/fonts # Fonts
     ├── tests/e2e/               # Browser tests (Playwright)
     └── .env.example             # Template for frontend settings
 ```

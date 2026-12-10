@@ -150,41 +150,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Window onto the meadow, holding an example of the card guests get */}
-      <section
-        className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-14 sm:py-20 flex justify-center"
-        aria-label="Example table card"
-      >
-        <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
-        <figure className="relative w-full max-w-[420px] bg-paper frame shadow-cafe border border-line">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-line">
-            <span className="flourish text-lg text-ink/75">Your table</span>
-            <span className="label-caps text-xs text-ink/45">Example</span>
-          </div>
-          <div className="px-5 pt-5 pb-6">
-            <p className="flex items-baseline gap-3 text-ink">
-              <span className="label-caps text-ink/60">Table</span>
-              <span className="flourish text-7xl leading-none">{SAMPLE_TABLE.number}</span>
-            </p>
-            <ul className="grid grid-cols-2 gap-px bg-line border border-line mt-5">
-              {SAMPLE_TABLE.seats.map((name, i) => (
-                <li key={name} className="bg-paper px-3 py-2.5 flex items-center gap-2 text-sm">
-                  <Suit name={SUITS[i]} className={`w-3 h-3 ${i === 0 ? 'text-claret' : 'text-gold'}`} />
-                  <span className={i === 0 ? 'font-medium text-ink' : 'text-ink/80'}>{name}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="label-caps text-xs text-ink/55 mt-5">You have in common</p>
-            <p className="text-sm text-ink mt-1">{SAMPLE_TABLE.shared.join(' · ')}</p>
-            <p className="label-caps text-xs text-ink/55 mt-4">Start with</p>
-            <p className="text-[15px] text-ink mt-1 leading-snug">“{SAMPLE_TABLE.starter}”</p>
-          </div>
-          <figcaption className="sr-only">
-            An example of the table card each guest sees on the night. The names are made up.
-          </figcaption>
-        </figure>
-      </section>
-
       {/* About + how it works */}
       <section id="how-it-works" className="sheet frame border-t-0 scroll-mt-24">
         <div className="grid lg:grid-cols-2">
@@ -293,10 +258,38 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Closing call, back over the meadow */}
-      <section className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-16 sm:py-24 flex justify-center">
+      {/* Closing: an example table card beside the call to register, both laid on the felt */}
+      <section className="relative border-x-[10px] sm:border-x-[28px] lg:border-x-[56px] border-b-[10px] sm:border-b-[28px] border-paper/[0.97] px-3 py-14 sm:py-20 flex justify-center">
+        <div className="relative w-full max-w-4xl grid md:grid-cols-2 gap-8 md:gap-10 items-center">
+        <figure className="relative w-full max-w-[400px] mx-auto bg-paper frame shadow-cafe border border-line">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-line">
+            <span className="flourish text-lg text-ink/75">Your table</span>
+            <span className="label-caps text-xs text-ink/45">Example</span>
+          </div>
+          <div className="px-5 pt-5 pb-6">
+            <p className="flex items-baseline gap-3 text-ink">
+              <span className="label-caps text-ink/60">Table</span>
+              <span className="flourish text-7xl leading-none">{SAMPLE_TABLE.number}</span>
+            </p>
+            <ul className="grid grid-cols-2 gap-px bg-line border border-line mt-5">
+              {SAMPLE_TABLE.seats.map((name, i) => (
+                <li key={name} className="bg-paper px-3 py-2.5 flex items-center gap-2 text-sm">
+                  <Suit name={SUITS[i]} className={`w-3 h-3 ${i === 0 ? 'text-claret' : 'text-gold'}`} />
+                  <span className={i === 0 ? 'font-medium text-ink' : 'text-ink/80'}>{name}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="label-caps text-xs text-ink/55 mt-5">You have in common</p>
+            <p className="text-sm text-ink mt-1">{SAMPLE_TABLE.shared.join(' · ')}</p>
+            <p className="label-caps text-xs text-ink/55 mt-4">Start with</p>
+            <p className="text-[15px] text-ink mt-1 leading-snug">“{SAMPLE_TABLE.starter}”</p>
+          </div>
+          <figcaption className="sr-only">
+            An example of the table card each guest sees on the night. The names are made up.
+          </figcaption>
+        </figure>
         <div className="absolute inset-0 border border-line pointer-events-none" aria-hidden="true" />
-        <div className="relative w-full max-w-xl bg-paper frame border border-line shadow-cafe px-6 sm:px-10 py-10 text-center">
+        <div className="relative w-full bg-paper frame border border-line shadow-cafe px-6 sm:px-10 py-10 text-center">
           <Ornament suit="heart" className="max-w-[180px] mx-auto mb-6" />
           <h2 className="font-display text-3xl sm:text-4xl font-medium leading-[1.08] text-ink">
             Ready to pull up a chair?
@@ -304,7 +297,7 @@ export function LandingPage() {
           <p className="text-ink/70 mt-4 max-w-md mx-auto">
             Register, tell us how you like to talk, and get your profile card. It takes about five minutes.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-7">
+          <div className="flex flex-col gap-3 mt-7 max-w-xs mx-auto">
             <Link to={primaryCtaTarget} className="btn-primary px-5 py-3">
               Discover Your Personality
             </Link>
@@ -315,6 +308,7 @@ export function LandingPage() {
           <p className="text-xs text-ink/60 mt-6 max-w-md mx-auto leading-relaxed">
             Your raw questionnaire answers are scheduled for deletion after {eventInfo.raw_response_retention_days || 30} days. You can skip the personality questions, change what you share or delete your registration at any time.
           </p>
+        </div>
         </div>
       </section>
     </div>
