@@ -11,7 +11,7 @@ export function Footer() {
         <div className="max-w-sm">
           <Wordmark tone="paper" align="start" className="text-[19px] mb-4" />
           <p className="text-sm leading-relaxed text-paper/75">
-            An AIESEC dinner for making friends, cultural exchange and personal growth. Not a dating event.
+            An AIESEC dinner for making friends, cultural exchange and personal growth.
           </p>
         </div>
 

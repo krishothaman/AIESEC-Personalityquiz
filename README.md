@@ -5,7 +5,7 @@
 - **Live site:** https://aiesec-personalityquiz.vercel.app
 - **Backend health check:** https://aiesec-personalityquiz.onrender.com/api/health
 
-> This is a **friendship, networking and cultural exchange** event, not a dating app. The personality "archetypes" are playful conversation starters, never psychological diagnoses.
+> This is a **friendship, networking and cultural exchange** event. The personality "archetypes" are playful conversation starters, never psychological diagnoses.
 
 ---
 

@@ -64,8 +64,8 @@ const ON_THE_DAY = [
 
 const FAQS = [
   {
-    q: `Is ${EVENT_NAME} a dating event?`,
-    a: `No. ${EVENT_NAME} is for friendship, networking and cultural exchange, over dinner in a café.`,
+    q: 'What type of event is this?',
+    a: `${EVENT_NAME} is a phone-free AIESEC dinner for friendship, networking and cultural exchange. You share a table of 4 with people matched on interests and conversation style.`,
   },
   {
     q: 'Do I have to complete the personality questionnaire?',
@@ -121,7 +121,7 @@ export function LandingPage() {
               {eventInfo.headline}
             </h2>
             <p className="text-base sm:text-lg text-ink/70 mt-5 max-w-lg leading-relaxed">
-              {eventInfo.supporting_text} An AIESEC dinner for friendship and cultural exchange, not dating.
+              {eventInfo.supporting_text} An AIESEC dinner for friendship and cultural exchange.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link to={primaryCtaTarget} className="btn-primary px-5 py-3">

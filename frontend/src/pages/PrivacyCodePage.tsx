@@ -36,7 +36,7 @@ export function PrivacyCodePage() {
         <section id="conduct" className="space-y-2 text-sm text-ink/85 leading-relaxed pt-4 border-t border-mist">
           <h2 className="font-display text-xl font-medium text-ink">Event Code of Conduct</h2>
           <ul className="list-disc pl-5 space-y-1.5">
-            <li><strong>Friendship &amp; exchange first:</strong> Four of a Kind is for friendship, networking, personal growth and cultural exchange. It is not a dating event.</li>
+            <li><strong>Friendship &amp; exchange first:</strong> Four of a Kind is for friendship, networking, personal growth and cultural exchange.</li>
             <li><strong>Respect &amp; inclusion:</strong> Welcome diverse backgrounds, languages, and perspectives. Harassment, discrimination, or unsolicited advances will result in immediate removal.</li>
             <li><strong>Right to step away:</strong> If you feel uncomfortable at your table at any point, use the "Ask for Help or a Different Table" button on your dashboard or talk to an AIESEC host.</li>
           </ul>

@@ -220,7 +220,7 @@ export function RegisterPage() {
                 required
               />
               <span className="text-sm text-ink">
-                <strong>I agree to the Event Code of Conduct *</strong> I’ll treat everyone with respect, and I understand this is not a dating event.{' '}
+                <strong>I agree to the Event Code of Conduct *</strong> I’ll treat everyone with respect, and I understand this event is for friendship and cultural exchange.{' '}
                 <Link to="/privacy#conduct" className="text-claret-dark underline">
                   Read full Code
                 </Link>
