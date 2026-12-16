@@ -60,6 +60,7 @@ export function AdminMatchingPage() {
   const [inspectedMatch, setInspectedMatch] = useState<AdminMatch | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [testGuestNote, setTestGuestNote] = useState<{ ok: boolean; text: string } | null>(null)
 
   const loadRounds = async () => {
     const list = await apiRequest<EventRound[]>('/api/admin/rounds', {}, token)
@@ -246,8 +247,49 @@ export function AdminMatchingPage() {
 
   const allAssignedMembers = matches.flatMap((m) => m.members || [])
 
+  const changeTestGuests = async (method: 'POST' | 'DELETE') => {
+    setTestGuestNote({ ok: true, text: method === 'POST' ? 'Signing up test guests…' : 'Removing test guests…' })
+    try {
+      const res = await apiRequest<{ added?: number; removed?: number }>('/api/admin/test-guests', { method }, token)
+      setTestGuestNote({
+        ok: true,
+        text:
+          method === 'POST'
+            ? `Added ${res.added} test guests. Press Generate below to see how they're seated.`
+            : `Removed ${res.removed} test guests. Generate tables again before locking.`,
+      })
+      if (selectedRoundId) await loadRoundMatches(selectedRoundId)
+    } catch (err) {
+      setTestGuestNote({ ok: false, text: err instanceof Error ? err.message : 'Could not change test guests.' })
+    }
+  }
+
   return (
     <div className="space-y-6">
+      {/* Test guests: try seating on the live site before real guests sign up */}
+      <div className="bg-paper border border-line rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1 max-w-xl">
+          <p className="text-sm font-semibold text-ink">Test guests</p>
+          <p className="text-xs text-ink/70">
+            Fill the empty seats with pretend guests who take the real sign-up and quiz, then generate tables to check
+            the seating and scores. Remove them all before you lock or publish.
+          </p>
+          {testGuestNote && (
+            <p role={testGuestNote.ok ? 'status' : 'alert'} className={`text-xs font-medium ${testGuestNote.ok ? 'text-ink' : 'text-red-800'}`}>
+              {testGuestNote.text}
+            </p>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => changeTestGuests('POST')} className="btn-primary text-xs px-4 py-2">
+            Fill empty seats
+          </button>
+          <button type="button" onClick={() => changeTestGuests('DELETE')} className="btn-ghost text-xs px-4 py-2">
+            Remove test guests
+          </button>
+        </div>
+      </div>
+
       {/* Round Selector + Create New Round */}
       <div className="bg-paper border border-line rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">

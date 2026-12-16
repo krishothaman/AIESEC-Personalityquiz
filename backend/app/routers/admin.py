@@ -32,6 +32,7 @@ from app.services.matcher import (
 )
 from app.services.participant_builder import collect_prior_pairs, load_matchable_participants
 from app.services.privacy import purge_expired_personality_responses
+from app.services.test_guests import add_test_guests, remove_test_guests
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -810,6 +811,36 @@ def get_audit_logs(
     repo = get_repo()
     event = repo.get_active_event(settings.default_event_slug)
     return repo.list_audit_logs(event["id"], limit=min(limit, 500))
+
+
+@router.post("/test-guests")
+def add_test_guests_route(
+    user: AuthenticatedUser = Depends(require_organiser),
+    settings: Settings = Depends(get_settings),
+):
+    repo = get_repo()
+    event = repo.get_active_event(settings.default_event_slug)
+    # Real guests must never be shown pretend tablemates
+    if any(r["status"] in ("locked", "published") for r in repo.list_rounds(event["id"])):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Tables are locked or published. Unpublish and unlock them before adding test guests.",
+        )
+    added = add_test_guests(repo, settings, event)
+    record_audit(repo, event["id"], user.user_id, "add_test_guests", "participants", None, {"added": added})
+    return {"added": added}
+
+
+@router.delete("/test-guests")
+def remove_test_guests_route(
+    user: AuthenticatedUser = Depends(require_organiser),
+    settings: Settings = Depends(get_settings),
+):
+    repo = get_repo()
+    event = repo.get_active_event(settings.default_event_slug)
+    removed = remove_test_guests(repo, event)
+    record_audit(repo, event["id"], user.user_id, "remove_test_guests", "participants", None, {"removed": removed})
+    return {"removed": removed}
 
 
 @router.post("/privacy/purge-expired")

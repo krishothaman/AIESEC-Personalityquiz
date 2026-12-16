@@ -55,6 +55,8 @@ def _forget_companion_email(repo: Any, deleted: Dict[str, Any]) -> None:
 class RepositoryProtocol(Protocol):
     def get_user_role(self, user_id: str) -> str: ...
     def set_user_role(self, user_id: str, role: str, assigned_by: Optional[str] = None) -> None: ...
+    def create_login_user(self, email: str) -> str: ...
+    def delete_login_user(self, user_id: str) -> None: ...
     def get_active_event(self, slug: Optional[str] = None) -> Dict[str, Any]: ...
     def update_event(self, event_id: str, updates: Dict[str, Any]) -> Dict[str, Any]: ...
     def list_interests(self) -> List[Dict[str, Any]]: ...
@@ -489,6 +491,13 @@ class SqliteRepository:
                 (user_id, role, assigned_by, utc_now_iso()),
             )
             self._conn.commit()
+
+    def create_login_user(self, email: str) -> str:
+        # Local logins are just ids carried in dev tokens; there is no account table to fill.
+        return str(uuid.uuid4())
+
+    def delete_login_user(self, user_id: str) -> None:
+        return None
 
     def get_active_event(self, slug: Optional[str] = None) -> Dict[str, Any]:
         with self._lock:
@@ -1324,6 +1333,14 @@ class SupabaseRepository:
             {"user_id": user_id, "role": role, "assigned_by": assigned_by},
             on_conflict="user_id",
         ).execute()
+
+    def create_login_user(self, email: str) -> str:
+        # Confirmed up front so no email is sent; the account has no password and cannot sign in.
+        res = self.client.auth.admin.create_user({"email": email, "email_confirm": True})
+        return res.user.id
+
+    def delete_login_user(self, user_id: str) -> None:
+        self.client.auth.admin.delete_user(user_id)
 
     def get_active_event(self, slug: Optional[str] = None) -> Dict[str, Any]:
         q = self.client.table("events").select("*")
