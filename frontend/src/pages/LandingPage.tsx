@@ -10,7 +10,6 @@ interface PublicEvent {
   subtitle: string
   headline: string
   supporting_text: string
-  venue_name: string
   venue_address: string
   event_date: string
   capacity: number
@@ -23,7 +22,6 @@ const FALLBACK_EVENT: PublicEvent = {
   subtitle: 'An AIESEC Experience',
   headline: 'Strangers today. Stories tomorrow.',
   supporting_text: '36 people. 9 tables. Conversations beyond the ordinary.',
-  venue_name: 'Venue to be announced',
   venue_address: 'Shared once you’re confirmed',
   event_date: 'Date to be announced',
   capacity: 36,
@@ -136,7 +134,6 @@ export function LandingPage() {
           <dl className="self-end bg-paper border border-line text-sm">
             {[
               ['Date', eventInfo.event_date],
-              ['Venue', eventInfo.venue_name],
               ['Where', eventInfo.venue_address],
               ['Seats', `${capacity} guests, tables of 4`],
               ['Who', 'Adults 18+'],

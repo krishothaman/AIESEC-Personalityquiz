@@ -40,6 +40,18 @@ export function PrivacyCodePage() {
             <li><strong>Respect &amp; inclusion:</strong> Welcome diverse backgrounds, languages, and perspectives. Harassment, discrimination, or unsolicited advances will result in immediate removal.</li>
             <li><strong>Right to step away:</strong> If you feel uncomfortable at your table at any point, use the "Ask for Help or a Different Table" button on your dashboard or talk to an AIESEC host.</li>
           </ul>
+          <p>
+            This event also follows the{' '}
+            <a
+              href="https://docs.google.com/document/d/1t0m_cmxWq6_MMxZV018aByJMjQ_8fdV02Nhu51ELzAg/edit?tab=t.0"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-claret-dark underline font-medium"
+            >
+              AIESEC General Privacy Policy
+            </a>
+            .
+          </p>
         </section>
 
         <section className="space-y-2 text-sm text-ink/85 leading-relaxed pt-4 border-t border-mist">
