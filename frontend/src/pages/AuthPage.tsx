@@ -69,7 +69,7 @@ export function AuthPage() {
                 mode === tab ? 'border-ink text-ink font-medium' : 'border-transparent text-ink/60 hover:text-ink'
               }`}
             >
-              {tab === 'signin' ? 'Sign in' : tab === 'signup' ? 'Create account' : 'Magic link'}
+              {tab === 'signin' ? 'Sign in' : tab === 'signup' ? 'Create account' : 'Email link'}
             </button>
           ))}
         </div>
@@ -137,7 +137,7 @@ export function AuthPage() {
               ? 'Sign in'
               : mode === 'signup'
               ? 'Create account'
-              : 'Send magic link'}
+              : 'Email me a sign-in link'}
           </button>
         </form>
 
