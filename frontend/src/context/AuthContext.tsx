@@ -209,6 +209,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Where a signed-in person starts. Organisers run the event and never register as guests. */
+export function homePath(user: AuthUser, participant: ParticipantSummary | null) {
+  if (user.role === 'organiser' || user.role === 'admin') return '/admin'
+  return participant ? '/dashboard' : '/register'
+}
+
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')

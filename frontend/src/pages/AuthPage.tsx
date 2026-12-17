@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KeyRound, Mail, Shield } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { homePath, useAuth } from '../context/AuthContext'
 import { isDevLocalAuth } from '../lib/supabase'
 
 export function AuthPage() {
@@ -17,7 +17,7 @@ export function AuthPage() {
 
   React.useEffect(() => {
     if (user) {
-      navigate(participant ? '/dashboard' : '/register', { replace: true })
+      navigate(homePath(user, participant), { replace: true })
     }
   }, [user, participant, navigate])
 

@@ -12,7 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Protocol
 
-from supabase import Client, create_client
+import httpx
+from supabase import Client, ClientOptions, create_client
 
 from app.config import Settings, get_settings
 
@@ -1316,13 +1317,31 @@ class SqliteRepository:
             return cur.rowcount
 
 
+class ResendOnDisconnect(httpx.BaseTransport):
+    """Supabase sometimes closes a kept-alive connection just as a request goes out
+    ("Server disconnected"). Resend once on a fresh connection instead of failing."""
+
+    def __init__(self, inner: Optional[httpx.BaseTransport] = None) -> None:
+        self._inner = inner or httpx.HTTPTransport(retries=2)
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        try:
+            return self._inner.handle_request(request)
+        except httpx.RemoteProtocolError:
+            return self._inner.handle_request(request)
+
+    def close(self) -> None:
+        self._inner.close()
+
+
 class SupabaseRepository:
     """Production Supabase PostgreSQL repository using the service-role client."""
 
     def __init__(self, url: str, service_key: str) -> None:
         if not url or not service_key:
             raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required for supabase backend.")
-        self.client: Client = create_client(url, service_key)
+        http = httpx.Client(transport=ResendOnDisconnect(), timeout=120, follow_redirects=True)
+        self.client: Client = create_client(url, service_key, options=ClientOptions(httpx_client=http))
 
     def get_user_role(self, user_id: str) -> str:
         res = self.client.table("user_roles").select("role").eq("user_id", user_id).limit(1).execute()

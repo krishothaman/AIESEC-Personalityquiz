@@ -23,10 +23,12 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   React.useEffect(() => {
-    if (participant) {
+    if (user?.role === 'organiser' || user?.role === 'admin') {
+      navigate('/admin', { replace: true })
+    } else if (participant) {
       navigate('/assessment', { replace: true })
     }
-  }, [participant, navigate])
+  }, [user, participant, navigate])
 
   const toggleLanguage = (lang: string) => {
     setLanguages((prev) =>

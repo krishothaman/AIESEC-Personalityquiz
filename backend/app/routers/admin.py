@@ -23,7 +23,7 @@ from app.schemas.matching import (
 )
 from app.services.audit import record_audit
 from app.services.exports import export_participants_csv, export_round_tables_csv
-from app.services.seating import companion_exclusions, generate_fixed_tables, unknown_companion_emails
+from app.services.seating import companion_exclusions, generate_fixed_tables, table_sizes, unknown_companion_emails
 from app.services.matcher import (
     canonical_pair,
     generate_pairwise_matching,
@@ -137,7 +137,7 @@ def get_admin_overview(
             "withdrawn": len(withdrawn),
             "awaiting_matching": awaiting_matching,
             "generated_pairs": generated_pairs,
-            "available_tables": max(0, (event["capacity"] // 2) - generated_pairs),
+            "available_tables": max(0, len(table_sizes(int(event["capacity"]))) - generated_pairs),
             "average_matching_score": avg_score,
             "unmatched_participants": awaiting_matching,
             "open_assistance_requests": len([a for a in assistance if a["status"] == "open"]),

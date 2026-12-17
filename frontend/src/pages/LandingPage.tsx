@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Check, Minus, Plus } from 'lucide-react'
 import { apiRequest } from '../lib/api'
-import { useAuth } from '../context/AuthContext'
+import { homePath, useAuth } from '../context/AuthContext'
 import { EVENT_NAME, Ornament, Suit, SUITS } from '../components/brand/Brand'
 
 interface PublicEvent {
@@ -104,6 +104,9 @@ export function LandingPage() {
 
   const primaryCtaTarget = !user ? '/auth' : !participant ? '/register' : '/assessment'
   const capacity = eventInfo.capacity || 36
+
+  // The landing page is for visitors. Signed-in people go straight to their own start page.
+  if (user) return <Navigate to={homePath(user, participant)} replace />
 
   return (
     <div className="pb-2 sm:pb-5">

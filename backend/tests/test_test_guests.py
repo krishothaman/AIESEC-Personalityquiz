@@ -45,3 +45,9 @@ def test_test_guests_refused_once_tables_are_published(client, test_repo):
 def test_only_organisers_can_add_test_guests(client):
     res = client.post("/api/admin/test-guests", headers=auth_headers("someone", "someone@example.com"))
     assert res.status_code == 403
+
+
+def test_overview_counts_tables_of_four(client, test_repo):
+    res = client.get("/api/admin/overview", headers=_organiser(test_repo))
+    assert res.status_code == 200, res.text
+    assert res.json()["metrics"]["available_tables"] == 9  # 36 seats, tables of 4

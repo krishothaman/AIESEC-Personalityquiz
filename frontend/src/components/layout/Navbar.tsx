@@ -12,9 +12,9 @@ export function Navbar() {
   const isOrganiser = user?.role === 'organiser' || user?.role === 'admin'
 
   const links: { to: string; label: string }[] = [
-    { to: '/', label: 'Home' },
+    ...(user ? [] : [{ to: '/', label: 'Home' }]),
     { to: '/privacy', label: 'Privacy & Conduct' },
-    ...(user && !participant ? [{ to: '/register', label: 'Complete Registration' }] : []),
+    ...(user && !participant && !isOrganiser ? [{ to: '/register', label: 'Complete Registration' }] : []),
     ...(participant
       ? [
           { to: '/assessment', label: 'Questionnaire' },
