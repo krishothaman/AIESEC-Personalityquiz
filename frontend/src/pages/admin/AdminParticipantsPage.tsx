@@ -13,6 +13,7 @@ interface AdminParticipant {
   preferred_languages: string[]
   status: string
   checked_in: boolean
+  payment_submitted_at: string | null
   consent_personality_profiling: boolean
   interests: string[]
   archetype: string | null
@@ -35,6 +36,7 @@ export function AdminParticipantsPage() {
   const [search, setSearch] = useState('')
   const [checkedFilter, setCheckedFilter] = useState<string>('all')
   const [selected, setSelected] = useState<AdminParticipant | null>(null)
+  const [payment, setPayment] = useState<{ p: AdminParticipant; screenshot: string; uploaded_at: string } | null>(null)
 
   const [exclA, setExclA] = useState('')
   const [exclB, setExclB] = useState('')
@@ -55,6 +57,20 @@ export function AdminParticipantsPage() {
     if (token) load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, search, checkedFilter])
+
+  const viewPayment = async (p: AdminParticipant) => {
+    setError(null)
+    try {
+      const proof = await apiRequest<{ screenshot: string; uploaded_at: string }>(
+        `/api/admin/participants/${p.id}/payment`,
+        {},
+        token
+      )
+      setPayment({ p, ...proof })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load the payment screenshot.')
+    }
+  }
 
   const toggleCheckIn = async (p: AdminParticipant) => {
     await apiRequest(
@@ -163,6 +179,7 @@ export function AdminParticipantsPage() {
               <th className="px-4 py-3">Participant</th>
               <th className="px-4 py-3">Languages</th>
               <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Payment</th>
               <th className="px-4 py-3">Notes / Profile</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
@@ -188,6 +205,15 @@ export function AdminParticipantsPage() {
                   >
                     {p.status === 'withdrawn' ? 'Withdrawn' : p.checked_in ? 'Checked In' : p.status}
                   </span>
+                </td>
+                <td className="px-4 py-3">
+                  {p.payment_submitted_at ? (
+                    <button type="button" onClick={() => viewPayment(p)} className="text-bottle font-semibold hover:underline">
+                      Paid · View
+                    </button>
+                  ) : (
+                    <span className="text-claret-dark font-semibold">Not paid</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <button
@@ -233,6 +259,22 @@ export function AdminParticipantsPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Payment screenshot */}
+      {payment && (
+        <div className="bg-paper border-2 border-ink/20 p-6 space-y-3 text-sm">
+          <div className="flex justify-between items-center gap-4">
+            <h3 className="font-display text-xl font-medium text-ink">
+              Payment from {payment.p.participant_code} — {payment.p.full_name}
+            </h3>
+            <button type="button" onClick={() => setPayment(null)} className="text-xs font-semibold underline">
+              Close
+            </button>
+          </div>
+          <p className="text-xs text-ink/70">Uploaded {new Date(payment.uploaded_at).toLocaleString()}</p>
+          <img src={payment.screenshot} alt={`Payment screenshot from ${payment.p.full_name}`} className="max-h-[70vh] w-auto border border-line" />
+        </div>
+      )}
 
       {/* Selected Profile Drawer */}
       {selected && (

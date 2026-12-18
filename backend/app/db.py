@@ -67,6 +67,8 @@ class RepositoryProtocol(Protocol):
     def create_participant(self, payload: Dict[str, Any], consents: Dict[str, Any]) -> Dict[str, Any]: ...
     def update_participant(self, participant_id: str, updates: Dict[str, Any]) -> Dict[str, Any]: ...
     def delete_participant_data(self, participant_id: str) -> None: ...
+    def save_payment_proof(self, participant_id: str, screenshot: str) -> Dict[str, Any]: ...
+    def get_payment_proof(self, participant_id: str) -> Optional[Dict[str, Any]]: ...
     def get_consents(self, participant_id: str) -> Optional[Dict[str, Any]]: ...
     def update_consents(self, participant_id: str, updates: Dict[str, Any]) -> Dict[str, Any]: ...
     def upsert_personality_responses(self, participant_id: str, answers: Dict[str, int], retention_days: int) -> Dict[str, Any]: ...
@@ -165,10 +167,17 @@ class SqliteRepository:
                     status TEXT NOT NULL DEFAULT 'registered',
                     checked_in INTEGER NOT NULL DEFAULT 0,
                     checked_in_at TEXT,
+                    payment_submitted_at TEXT,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     UNIQUE(event_id, participant_code),
                     UNIQUE(event_id, user_id)
+                );
+
+                CREATE TABLE IF NOT EXISTS payment_proofs (
+                    participant_id TEXT PRIMARY KEY REFERENCES participants(id) ON DELETE CASCADE,
+                    screenshot TEXT NOT NULL,
+                    uploaded_at TEXT NOT NULL
                 );
 
                 CREATE UNIQUE INDEX IF NOT EXISTS uq_part_email_lower
@@ -361,6 +370,8 @@ class SqliteRepository:
             cols = {r[1] for r in cur.execute("PRAGMA table_info(participants)").fetchall()}
             if "companion_emails" not in cols:
                 cur.execute("ALTER TABLE participants ADD COLUMN companion_emails TEXT NOT NULL DEFAULT '[]'")
+            if "payment_submitted_at" not in cols:
+                cur.execute("ALTER TABLE participants ADD COLUMN payment_submitted_at TEXT")
             self._upgrade_to_dinner_tables(cur)
             self._seed_defaults(cur)
             self._conn.commit()
@@ -649,6 +660,27 @@ class SqliteRepository:
             self._conn.commit()
             if deleted:
                 _forget_companion_email(self, deleted)
+
+    def save_payment_proof(self, participant_id: str, screenshot: str) -> Dict[str, Any]:
+        now = utc_now_iso()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO payment_proofs (participant_id, screenshot, uploaded_at) VALUES (?, ?, ?) "
+                "ON CONFLICT(participant_id) DO UPDATE SET screenshot = excluded.screenshot, uploaded_at = excluded.uploaded_at",
+                (participant_id, screenshot, now),
+            )
+            self._conn.execute(
+                "UPDATE participants SET payment_submitted_at = ?, updated_at = ? WHERE id = ?", (now, now, participant_id)
+            )
+            self._conn.commit()
+        return self.get_participant_by_id(participant_id)  # type: ignore[return-value]
+
+    def get_payment_proof(self, participant_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT screenshot, uploaded_at FROM payment_proofs WHERE participant_id = ?", (participant_id,)
+            ).fetchone()
+            return dict(row) if row else None
 
     def get_consents(self, participant_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
@@ -1449,6 +1481,26 @@ class SupabaseRepository:
         self.client.table("participants").delete().eq("id", participant_id).execute()
         if deleted:
             _forget_companion_email(self, deleted)
+
+    def save_payment_proof(self, participant_id: str, screenshot: str) -> Dict[str, Any]:
+        now = utc_now_iso()
+        self.client.table("payment_proofs").upsert(
+            {"participant_id": participant_id, "screenshot": screenshot, "uploaded_at": now}, on_conflict="participant_id"
+        ).execute()
+        self.client.table("participants").update({"payment_submitted_at": now, "updated_at": now}).eq(
+            "id", participant_id
+        ).execute()
+        return self.get_participant_by_id(participant_id)  # type: ignore[return-value]
+
+    def get_payment_proof(self, participant_id: str) -> Optional[Dict[str, Any]]:
+        res = (
+            self.client.table("payment_proofs")
+            .select("screenshot, uploaded_at")
+            .eq("participant_id", participant_id)
+            .limit(1)
+            .execute()
+        )
+        return res.data[0] if res.data else None
 
     def get_consents(self, participant_id: str) -> Optional[Dict[str, Any]]:
         res = self.client.table("consent_records").select("*").eq("participant_id", participant_id).limit(1).execute()

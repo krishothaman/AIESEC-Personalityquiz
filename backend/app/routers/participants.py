@@ -5,6 +5,7 @@ from app.config import Settings, get_settings
 from app.db import get_repo
 from app.schemas.participant import (
     ParticipantRegisterRequest,
+    PaymentScreenshotRequest,
     ParticipantSummaryResponse,
     ParticipantUpdateRequest,
 )
@@ -92,6 +93,23 @@ def get_my_registration(
         return {"registered": False, "role": user.role, "participant": None}
     summary = build_participant_summary(repo, participant)
     return {"registered": True, "role": user.role, "participant": summary}
+
+
+@router.post("/me/payment", response_model=ParticipantSummaryResponse)
+def upload_payment_screenshot(
+    payload: PaymentScreenshotRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+):
+    """Store the guest's payment screenshot. Uploading one is what gets them a seat; a new upload replaces the old."""
+    repo = get_repo()
+    event = repo.get_active_event(settings.default_event_slug)
+    participant = repo.get_participant_by_user(event["id"], user.user_id)
+    if not participant:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Register for the event before uploading your payment.")
+    updated = repo.save_payment_proof(participant["id"], payload.screenshot)
+    record_audit(repo, event["id"], user.user_id, "upload_payment_screenshot", "participant", participant["id"], {})
+    return build_participant_summary(repo, updated)
 
 
 @router.patch("/me", response_model=ParticipantSummaryResponse)

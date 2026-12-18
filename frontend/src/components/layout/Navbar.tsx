@@ -15,7 +15,8 @@ export function Navbar() {
     ...(user ? [] : [{ to: '/', label: 'Home' }]),
     { to: '/privacy', label: 'Privacy & Conduct' },
     ...(user && !participant && !isOrganiser ? [{ to: '/register', label: 'Complete Registration' }] : []),
-    ...(participant
+    ...(participant && !participant.payment_submitted ? [{ to: '/payment', label: 'Pay Fee' }] : []),
+    ...(participant?.payment_submitted
       ? [
           { to: '/assessment', label: 'Questionnaire' },
           { to: '/results', label: 'My Profile' },

@@ -41,7 +41,7 @@ export async function apiRequest<T>(
       if (typeof errData?.detail === 'string') {
         message = errData.detail
       } else if (Array.isArray(errData?.detail) && errData.detail[0]?.msg) {
-        message = errData.detail[0].msg
+        message = String(errData.detail[0].msg).replace(/^Value error, /, '')
       }
     } catch {
       // ignore non-json

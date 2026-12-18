@@ -2,8 +2,9 @@ import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth()
+/** Signed-in pages. With requirePayment, a registered guest who has not uploaded their payment goes to /payment first. */
+export function ProtectedRoute({ children, requirePayment = false }: { children: React.ReactNode; requirePayment?: boolean }) {
+  const { user, participant, loading } = useAuth()
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
@@ -12,6 +13,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     )
   }
   if (!user) return <Navigate to="/auth" replace />
+  if (requirePayment && participant && !participant.payment_submitted) return <Navigate to="/payment" replace />
   return <>{children}</>
 }
 

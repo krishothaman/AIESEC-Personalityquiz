@@ -276,6 +276,23 @@ def admin_update_participant(
     return updated
 
 
+@router.get("/participants/{participant_id}/payment")
+def admin_payment_screenshot(
+    participant_id: str,
+    user: AuthenticatedUser = Depends(require_organiser),
+    settings: Settings = Depends(get_settings),
+):
+    repo = get_repo()
+    event = repo.get_active_event(settings.default_event_slug)
+    participant = repo.get_participant_by_id(participant_id)
+    if not participant or participant["event_id"] != event["id"]:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Participant not found.")
+    proof = repo.get_payment_proof(participant_id)
+    if not proof:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No payment screenshot uploaded yet.")
+    return proof
+
+
 @router.delete("/participants/{participant_id}")
 def admin_delete_participant(
     participant_id: str,

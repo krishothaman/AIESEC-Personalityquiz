@@ -19,6 +19,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.db import SqliteRepository, build_repository  # noqa: E402
 from app.services.personality import classify_archetype, score_mini_ipip  # noqa: E402
+from app.services.test_guests import TEST_GUEST_SCREENSHOT  # noqa: E402
 
 FIRST_NAMES = [
     "Aarav", "Maya", "Liam", "Sofia", "Zara", "Noah", "Ananya", "Lucas", "Priya", "Ethan",
@@ -101,6 +102,7 @@ def seed_60_participants(
                 "privacy_notice_version": event["privacy_notice_version"],
             },
         )
+        repo.save_payment_proof(p["id"], TEST_GUEST_SCREENSHOT)
 
         prefs = {
             "conversation_depth": DEPTHS[idx % len(DEPTHS)],

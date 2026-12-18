@@ -9,6 +9,7 @@ import { OrganiserRoute, ProtectedRoute } from './components/layout/ProtectedRou
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { PaymentPage } from './pages/PaymentPage'
 import { AssessmentPage } from './pages/AssessmentPage'
 import { ResultsPage } from './pages/ResultsPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -44,9 +45,17 @@ export function App() {
                   }
                 />
                 <Route
-                  path="/assessment"
+                  path="/payment"
                   element={
                     <ProtectedRoute>
+                      <PaymentPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/assessment"
+                  element={
+                    <ProtectedRoute requirePayment>
                       <AssessmentPage />
                     </ProtectedRoute>
                   }
@@ -54,7 +63,7 @@ export function App() {
                 <Route
                   path="/results"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requirePayment>
                       <ResultsPage />
                     </ProtectedRoute>
                   }
@@ -62,7 +71,7 @@ export function App() {
                 <Route
                   path="/dashboard"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requirePayment>
                       <DashboardPage />
                     </ProtectedRoute>
                   }
@@ -70,7 +79,7 @@ export function App() {
                 <Route
                   path="/feedback"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requirePayment>
                       <FeedbackPage />
                     </ProtectedRoute>
                   }

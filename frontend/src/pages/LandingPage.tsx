@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Check, Minus, Plus } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import { homePath, useAuth } from '../context/AuthContext'
-import { EVENT_NAME, Ornament, Suit, SUITS } from '../components/brand/Brand'
+import { EVENT_NAME, Ornament, REGISTRATION_FEE, Suit, SUITS } from '../components/brand/Brand'
 
 interface PublicEvent {
   name: string
@@ -139,6 +139,7 @@ export function LandingPage() {
               ['Date', eventInfo.event_date],
               ['Where', eventInfo.venue_address],
               ['Seats', `${capacity} guests, tables of 4`],
+              ['Fee', `${REGISTRATION_FEE}, paid by UPI after you register`],
               ['Who', 'Adults 18+'],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[72px_1fr] gap-3 px-4 py-3 border-b border-line last:border-0">

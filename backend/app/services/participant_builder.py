@@ -36,6 +36,7 @@ def build_participant_summary(repo: Any, p: Dict[str, Any]) -> ParticipantSummar
         has_interests=len(interests) == 3,
         selected_interests=[i["slug"] for i in interests],
         companion_emails=list(p.get("companion_emails") or []),
+        payment_submitted=bool(p.get("payment_submitted_at")),
         created_at=p["created_at"],
     )
 
@@ -44,6 +45,9 @@ def load_matchable_participants(repo: Any, event_id: str) -> List[MatchableParti
     raw_participants = repo.list_participants(event_id)
     out: List[MatchableParticipant] = []
     for p in raw_participants:
+        # Only guests who have uploaded their payment screenshot get a seat
+        if not p.get("payment_submitted_at"):
+            continue
         pid = p["id"]
         consents = repo.get_consents(pid) or {}
         profile = repo.get_personality_profile(pid)

@@ -13,11 +13,13 @@ from typing import Any, Dict
 from app.auth import AuthenticatedUser
 from app.config import Settings
 from app.routers.assessments import submit_interests, submit_personality_responses, submit_social_preferences
-from app.routers.participants import register_participant
+from app.routers.participants import register_participant, upload_payment_screenshot
 from app.schemas.assessment import InterestsSelectionRequest, PersonalityResponsesRequest, SocialPreferencesRequest
-from app.schemas.participant import ParticipantRegisterRequest
+from app.schemas.participant import ParticipantRegisterRequest, PaymentScreenshotRequest
 
 TEST_GUEST_DOMAIN = "testguest.example.com"
+# A 1x1 PNG standing in for a payment screenshot, so test guests count as paid and get seated
+TEST_GUEST_SCREENSHOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
 
 _LANGUAGES = ["English", "Tamil", "Hindi", "Telugu", "Malayalam"]
 _PREFERENCE_CHOICES = {
@@ -85,6 +87,7 @@ def _sign_up(repo: Any, settings: Settings, email: str, name: str, slugs: list, 
         user=user,
         settings=settings,
     )
+    upload_payment_screenshot(PaymentScreenshotRequest(screenshot=TEST_GUEST_SCREENSHOT), user=user, settings=settings)
     if takes_quiz:
         submit_personality_responses(
             PersonalityResponsesRequest(**{f"q{i}": rng.randint(1, 5) for i in range(1, 13)}),

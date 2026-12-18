@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 from tests.conftest import auth_headers
+from app.services.test_guests import TEST_GUEST_SCREENSHOT
 
 
 def _register_and_complete(client, user_id: str, email: str, name: str, consent_prof: bool = True, companions=None):
@@ -22,6 +23,8 @@ def _register_and_complete(client, user_id: str, email: str, name: str, consent_
         },
     )
     assert reg.status_code == 201, reg.text
+    paid = client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT})
+    assert paid.status_code == 200, paid.text
     if consent_prof:
         p = client.post(
             "/api/assessments/personality",

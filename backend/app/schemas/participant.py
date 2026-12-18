@@ -1,3 +1,5 @@
+import base64
+import binascii
 from typing import List, Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -76,6 +78,38 @@ class ParticipantUpdateRequest(BaseModel):
         return None if emails is None else _normalize_emails(emails)
 
 
+# What the first bytes of each accepted image type look like, so a renamed file is refused.
+_SCREENSHOT_SIGNATURES = {
+    "image/jpeg": lambda b: b.startswith(b"\xff\xd8\xff"),
+    "image/png": lambda b: b.startswith(b"\x89PNG\r\n\x1a\n"),
+    "image/webp": lambda b: b.startswith(b"RIFF") and b[8:12] == b"WEBP",
+}
+MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024
+
+
+class PaymentScreenshotRequest(BaseModel):
+    """A screenshot of the guest's UPI payment, sent as a data URL. The page shrinks it before sending."""
+
+    screenshot: str = Field(max_length=3_000_000)
+
+    @field_validator("screenshot")
+    @classmethod
+    def must_be_an_image(cls, v: str) -> str:
+        header, comma, data = v.partition(",")
+        kind = header.removeprefix("data:").removesuffix(";base64")
+        if not comma or not header.startswith("data:") or not header.endswith(";base64") or kind not in _SCREENSHOT_SIGNATURES:
+            raise ValueError("Upload a JPG, PNG or WebP image.")
+        try:
+            raw = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            raise ValueError("That image could not be read. Try another screenshot.")
+        if len(raw) > MAX_SCREENSHOT_BYTES:
+            raise ValueError("That image is too large. Upload a smaller screenshot.")
+        if not _SCREENSHOT_SIGNATURES[kind](raw):
+            raise ValueError("Upload a JPG, PNG or WebP image.")
+        return v
+
+
 class ParticipantSummaryResponse(BaseModel):
     id: str
     event_id: str
@@ -96,4 +130,5 @@ class ParticipantSummaryResponse(BaseModel):
     has_interests: bool
     selected_interests: List[str] = Field(default_factory=list)
     companion_emails: List[str] = Field(default_factory=list)
+    payment_submitted: bool = False
     created_at: str

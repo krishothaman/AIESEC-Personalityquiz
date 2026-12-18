@@ -28,6 +28,7 @@ export interface ParticipantSummary {
   has_interests: boolean
   selected_interests: string[]
   companion_emails: string[]
+  payment_submitted: boolean
   created_at: string
 }
 
@@ -212,7 +213,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 /** Where a signed-in person starts. Organisers run the event and never register as guests. */
 export function homePath(user: AuthUser, participant: ParticipantSummary | null) {
   if (user.role === 'organiser' || user.role === 'admin') return '/admin'
-  return participant ? '/dashboard' : '/register'
+  if (!participant) return '/register'
+  return participant.payment_submitted ? '/dashboard' : '/payment'
 }
 
 export function useAuth() {

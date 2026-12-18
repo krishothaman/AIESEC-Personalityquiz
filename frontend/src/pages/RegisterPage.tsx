@@ -26,7 +26,7 @@ export function RegisterPage() {
     if (user?.role === 'organiser' || user?.role === 'admin') {
       navigate('/admin', { replace: true })
     } else if (participant) {
-      navigate('/assessment', { replace: true })
+      navigate(participant.payment_submitted ? '/assessment' : '/payment', { replace: true })
     }
   }, [user, participant, navigate])
 
@@ -69,7 +69,7 @@ export function RegisterPage() {
         token
       )
       await refreshMe()
-      navigate('/assessment')
+      navigate('/payment')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not complete registration.')
     } finally {

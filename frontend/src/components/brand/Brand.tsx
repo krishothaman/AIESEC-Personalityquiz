@@ -2,6 +2,7 @@
 // drawn card suits, the gold ornament rule, and the felt.
 
 export const EVENT_NAME = 'Four of a Kind'
+export const REGISTRATION_FEE = '₹500'
 
 export type SuitName = 'spade' | 'heart' | 'diamond' | 'club'
 export const SUITS: SuitName[] = ['spade', 'heart', 'diamond', 'club']
