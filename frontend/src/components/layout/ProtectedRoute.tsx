@@ -1,9 +1,15 @@
 import React from 'react'
 import { Navigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { homePath, isOrganiser, useAuth } from '../../context/AuthContext'
 
-/** Signed-in pages. With requirePayment, a registered guest who has not uploaded their payment goes to /payment first. */
-export function ProtectedRoute({ children, requirePayment = false }: { children: React.ReactNode; requirePayment?: boolean }) {
+type Step = 'registered' | 'assessed' | 'paid'
+
+/**
+ * Signed-in pages. `step` is how far through sign-up a guest must be to see the page
+ * (register, then the personality test, then payment); anyone not there yet is sent to their next step.
+ * Organisers never register, so guest pages send them to the organiser area.
+ */
+export function ProtectedRoute({ children, step }: { children: React.ReactNode; step?: Step }) {
   const { user, participant, loading } = useAuth()
   if (loading) {
     return (
@@ -13,7 +19,15 @@ export function ProtectedRoute({ children, requirePayment = false }: { children:
     )
   }
   if (!user) return <Navigate to="/auth" replace />
-  if (requirePayment && participant && !participant.payment_submitted) return <Navigate to="/payment" replace />
+  if (step) {
+    const ready =
+      !isOrganiser(user) &&
+      !!participant &&
+      (step === 'registered' ||
+        (step === 'assessed' && participant.assessment_complete) ||
+        (step === 'paid' && participant.assessment_complete && participant.payment_submitted))
+    if (!ready) return <Navigate to={homePath(user, participant)} replace />
+  }
   return <>{children}</>
 }
 
@@ -27,7 +41,7 @@ export function OrganiserRoute({ children }: { children: React.ReactNode }) {
     )
   }
   if (!user) return <Navigate to="/auth" replace />
-  if (user.role !== 'organiser' && user.role !== 'admin') {
+  if (!isOrganiser(user)) {
     return (
       <div className="max-w-xl mx-auto my-16 p-8 bg-paper rounded-3xl border border-line text-center">
         <h1 className="font-display text-2xl font-medium text-ink mb-2">Organiser Access Required</h1>

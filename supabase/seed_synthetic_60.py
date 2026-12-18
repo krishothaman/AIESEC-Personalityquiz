@@ -70,7 +70,7 @@ def seed_60_participants(
     repo: Any,
     seed: int = 42,
     check_in_all: bool = True,
-    opt_out_count: int = 4,
+    opt_out_count: int = 0,
 ) -> List[Dict[str, Any]]:
     rng = random.Random(seed)
     event = repo.get_active_event("beyond-the-bio")

@@ -22,8 +22,9 @@ class ParticipantRegisterRequest(BaseModel):
     organisation: Optional[str] = Field(default=None, max_length=140)
     preferred_languages: List[str] = Field(..., min_length=1, max_length=10)
     code_of_conduct_accepted: bool
-    consent_personality_profiling: bool = False
-    consent_share_interests: bool = False
+    # The personality test and shared interests are how guests are seated, so both are required
+    consent_personality_profiling: bool = True
+    consent_share_interests: bool = True
     # Emails of people this guest is coming with; they will be seated at different tables
     companion_emails: List[EmailStr] = Field(default_factory=list, max_length=5)
 
@@ -44,6 +45,13 @@ class ParticipantRegisterRequest(BaseModel):
     def must_accept_coc(cls, v: bool) -> bool:
         if not v:
             raise ValueError("Acknowledgement of the event code of conduct is required.")
+        return v
+
+    @field_validator("consent_personality_profiling", "consent_share_interests")
+    @classmethod
+    def must_agree_to_seating_data(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("The personality test and shared interests are required: they decide your table.")
         return v
 
     @field_validator("preferred_languages")
@@ -76,6 +84,13 @@ class ParticipantUpdateRequest(BaseModel):
     @classmethod
     def normalize_companions(cls, emails: Optional[List[str]]) -> Optional[List[str]]:
         return None if emails is None else _normalize_emails(emails)
+
+    @field_validator("consent_personality_profiling", "consent_share_interests")
+    @classmethod
+    def cannot_opt_out(cls, v: Optional[bool]) -> Optional[bool]:
+        if v is False:
+            raise ValueError("The personality test and shared interests are required: they decide your table.")
+        return v
 
 
 # What the first bytes of each accepted image type look like, so a renamed file is refused.
@@ -130,5 +145,7 @@ class ParticipantSummaryResponse(BaseModel):
     has_interests: bool
     selected_interests: List[str] = Field(default_factory=list)
     companion_emails: List[str] = Field(default_factory=list)
+    # Personality test, preferences and three interests all saved
+    assessment_complete: bool = False
     payment_submitted: bool = False
     created_at: str

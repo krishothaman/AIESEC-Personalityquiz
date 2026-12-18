@@ -47,7 +47,7 @@ export function App() {
                 <Route
                   path="/payment"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute step="assessed">
                       <PaymentPage />
                     </ProtectedRoute>
                   }
@@ -55,7 +55,7 @@ export function App() {
                 <Route
                   path="/assessment"
                   element={
-                    <ProtectedRoute requirePayment>
+                    <ProtectedRoute step="registered">
                       <AssessmentPage />
                     </ProtectedRoute>
                   }
@@ -63,7 +63,7 @@ export function App() {
                 <Route
                   path="/results"
                   element={
-                    <ProtectedRoute requirePayment>
+                    <ProtectedRoute step="paid">
                       <ResultsPage />
                     </ProtectedRoute>
                   }
@@ -71,7 +71,7 @@ export function App() {
                 <Route
                   path="/dashboard"
                   element={
-                    <ProtectedRoute requirePayment>
+                    <ProtectedRoute step="paid">
                       <DashboardPage />
                     </ProtectedRoute>
                   }
@@ -79,7 +79,7 @@ export function App() {
                 <Route
                   path="/feedback"
                   element={
-                    <ProtectedRoute requirePayment>
+                    <ProtectedRoute step="paid">
                       <FeedbackPage />
                     </ProtectedRoute>
                   }

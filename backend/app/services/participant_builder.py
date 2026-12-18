@@ -16,6 +16,7 @@ def build_participant_summary(repo: Any, p: Dict[str, Any]) -> ParticipantSummar
     profile = repo.get_personality_profile(p["id"])
     prefs = repo.get_preferences(p["id"])
     interests = repo.get_participant_interests(p["id"])
+    has_personality = profile is not None and profile.get("profile_mode") == "personality"
     return ParticipantSummaryResponse(
         id=p["id"],
         event_id=p["event_id"],
@@ -31,11 +32,12 @@ def build_participant_summary(repo: Any, p: Dict[str, Any]) -> ParticipantSummar
         consent_personality_profiling=bool(consents.get("consent_personality_profiling", False)),
         consent_share_interests=bool(consents.get("consent_share_interests", False)),
         consent_contact_sharing=bool(consents.get("consent_contact_sharing", False)),
-        has_personality_profile=profile is not None and profile.get("profile_mode") == "personality",
+        has_personality_profile=has_personality,
         has_preferences=prefs is not None,
         has_interests=len(interests) == 3,
         selected_interests=[i["slug"] for i in interests],
         companion_emails=list(p.get("companion_emails") or []),
+        assessment_complete=has_personality and prefs is not None and len(interests) == 3,
         payment_submitted=bool(p.get("payment_submitted_at")),
         created_at=p["created_at"],
     )
@@ -54,16 +56,14 @@ def load_matchable_participants(repo: Any, event_id: str) -> List[MatchableParti
         prefs = repo.get_preferences(pid)
         interests = repo.get_participant_interests(pid)
 
-        # Require preferences & interests to participate in matching (or provide safe defaults only if checked in?)
-        # Wait: participants who haven't completed preferences/interests are not ready unless completed
-        if prefs is None or len(interests) == 0:
-            continue
-
+        # The personality test, preferences and interests are all required for a seat
         has_pers = (
             profile is not None
             and profile.get("profile_mode") == "personality"
             and profile.get("extraversion_raw") is not None
         )
+        if prefs is None or len(interests) == 0 or not has_pers:
+            continue
         out.append(
             MatchableParticipant(
                 id=pid,

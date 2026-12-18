@@ -56,10 +56,7 @@ export function AssessmentPage() {
   const { token, participant, refreshMe } = useAuth()
   const navigate = useNavigate()
 
-  const needsPersonality = participant?.consent_personality_profiling ?? false
-  const [section, setSection] = useState<'personality' | 'preferences' | 'interests'>(
-    needsPersonality ? 'personality' : 'preferences'
-  )
+  const [section, setSection] = useState<'personality' | 'preferences' | 'interests'>('personality')
 
   // Mini-IPIP state (one question at a time, preserved across navigation)
   const [qIndex, setQIndex] = useState(0)
@@ -96,7 +93,8 @@ export function AssessmentPage() {
       navigate('/register', { replace: true })
       return
     }
-    setSection(participant.consent_personality_profiling ? 'personality' : 'preferences')
+    // Everyone takes the personality test; pick up after it if it is already done
+    setSection(participant.has_personality_profile ? 'preferences' : 'personality')
     if (participant.selected_interests?.length) {
       setSelectedSlugs(participant.selected_interests)
     }
@@ -203,7 +201,8 @@ export function AssessmentPage() {
         token
       )
       await refreshMe()
-      navigate('/results')
+      // Test done: next comes the fee, unless they already paid and were only updating answers
+      navigate(participant?.payment_submitted ? '/results' : '/payment')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save interests.')
     } finally {
@@ -215,19 +214,17 @@ export function AssessmentPage() {
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14" onKeyDown={handleKeyAnswer}>
       {/* Stepper Header */}
       <div className="flex items-center justify-center gap-2 sm:gap-4 mb-8 text-xs font-semibold">
-        {needsPersonality && (
-          <button
-            type="button"
-            onClick={() => setSection('personality')}
-            className={`px-3.5 py-1.5 border ${
-              section === 'personality'
-                ? 'bg-bottle text-paper border-ink'
-                : 'bg-paper text-ink/70 border-line'
-            }`}
-          >
-            1. Personality Reflection
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setSection('personality')}
+          className={`px-3.5 py-1.5 border ${
+            section === 'personality'
+              ? 'bg-bottle text-paper border-ink'
+              : 'bg-paper text-ink/70 border-line'
+          }`}
+        >
+          1. Personality Reflection
+        </button>
         <button
           type="button"
           onClick={() => setSection('preferences')}
@@ -237,7 +234,7 @@ export function AssessmentPage() {
               : 'bg-paper text-ink/70 border-line'
           }`}
         >
-          {needsPersonality ? '2.' : '1.'} Social Preferences
+          2. Social Preferences
         </button>
         <button
           type="button"
@@ -248,12 +245,12 @@ export function AssessmentPage() {
               : 'bg-paper text-ink/70 border-line'
           }`}
         >
-          {needsPersonality ? '3.' : '2.'} Three Interests
+          3. Three Interests
         </button>
       </div>
 
       {/* SECTION 1: MINI-IPIP ONE QUESTION AT A TIME */}
-      {section === 'personality' && needsPersonality && (
+      {section === 'personality' && (
         <div className="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-cafe space-y-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-claret-dark">
@@ -576,7 +573,7 @@ export function AssessmentPage() {
               disabled={saving || selectedSlugs.length !== 3}
               className="inline-flex items-center gap-2 bg-claret-dark text-white font-semibold px-6 py-3 rounded-xl hover:bg-bottle disabled:opacity-50"
             >
-              {saving ? 'Generating Profile…' : 'View My Café Profile'}
+              {saving ? 'Saving…' : participant?.payment_submitted ? 'View My Café Profile' : 'Save & Continue to Payment'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

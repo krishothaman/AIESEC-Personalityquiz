@@ -28,6 +28,7 @@ export interface ParticipantSummary {
   has_interests: boolean
   selected_interests: string[]
   companion_emails: string[]
+  assessment_complete: boolean
   payment_submitted: boolean
   created_at: string
 }
@@ -210,11 +211,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Where a signed-in person starts. Organisers run the event and never register as guests. */
+export function isOrganiser(user: AuthUser | null) {
+  return user?.role === 'organiser' || user?.role === 'admin'
+}
+
+/**
+ * The page a signed-in person belongs on. Guests go register, then the personality test, then payment, then the
+ * dashboard. Organisers run the event and never register as guests.
+ */
 export function homePath(user: AuthUser, participant: ParticipantSummary | null) {
-  if (user.role === 'organiser' || user.role === 'admin') return '/admin'
+  if (isOrganiser(user)) return '/admin'
   if (!participant) return '/register'
-  return participant.payment_submitted ? '/dashboard' : '/payment'
+  if (!participant.assessment_complete) return '/assessment'
+  if (!participant.payment_submitted) return '/payment'
+  return '/dashboard'
 }
 
 export function useAuth() {

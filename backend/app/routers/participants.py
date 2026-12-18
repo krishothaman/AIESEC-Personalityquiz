@@ -66,18 +66,6 @@ def register_participant(
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Duplicate registration detected.")
         raise
 
-    # If participant opts out of personality profiling, create an initial interests-only profile record
-    if not payload.consent_personality_profiling:
-        repo.upsert_personality_profile(
-            created["id"],
-            {
-                "profile_mode": "interests_only",
-                "computed_archetype": "Interests-Driven Explorer",
-                "displayed_archetype": "Interests-Driven Explorer",
-                "archetype_hidden": False,
-            },
-        )
-
     return build_participant_summary(repo, created)
 
 
@@ -107,6 +95,8 @@ def upload_payment_screenshot(
     participant = repo.get_participant_by_user(event["id"], user.user_id)
     if not participant:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Register for the event before uploading your payment.")
+    if not build_participant_summary(repo, participant).assessment_complete:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Finish the personality test before paying.")
     updated = repo.save_payment_proof(participant["id"], payload.screenshot)
     record_audit(repo, event["id"], user.user_id, "upload_payment_screenshot", "participant", participant["id"], {})
     return build_participant_summary(repo, updated)

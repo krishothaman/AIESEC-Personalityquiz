@@ -19,7 +19,7 @@ DEFAULT_WEIGHTS = {"interests": 35, "conversation": 30, "personality": 20, "goal
 
 
 def test_60_participants_yields_exact_30_unique_pairs_deterministically(test_repo):
-    seed_60_participants(test_repo, seed=42, check_in_all=True, opt_out_count=4)
+    seed_60_participants(test_repo, seed=42, check_in_all=True)
     event = test_repo.get_active_event("beyond-the-bio")
     matchables = load_matchable_participants(test_repo, event["id"])
     assert len(matchables) == 60

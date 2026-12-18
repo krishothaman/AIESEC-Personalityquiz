@@ -41,7 +41,8 @@ def add_test_guests(repo: Any, settings: Settings, event: Dict[str, Any]) -> int
     """Sign up enough varied test guests to fill every remaining seat. Returns how many were added."""
     active = [p for p in repo.list_participants(event["id"]) if p["status"] not in ("withdrawn", "deleted")]
     taken = {p["email"].lower() for p in active}
-    free_seats = max(0, int(event["capacity"]) - len(active))
+    # Only paid guests hold a seat
+    free_seats = max(0, int(event["capacity"]) - sum(1 for p in active if p.get("payment_submitted_at")))
     slugs = [i["slug"] for i in repo.list_interests()]
     rng = random.Random()
 
@@ -70,7 +71,6 @@ def remove_test_guests(repo: Any, event: Dict[str, Any]) -> int:
 
 def _sign_up(repo: Any, settings: Settings, email: str, name: str, slugs: list, rng: random.Random) -> None:
     user = AuthenticatedUser(user_id=repo.create_login_user(email), email=email, role="participant")
-    takes_quiz = rng.random() < 0.85
     register_participant(
         ParticipantRegisterRequest(
             full_name=name,
@@ -80,23 +80,22 @@ def _sign_up(repo: Any, settings: Settings, email: str, name: str, slugs: list, 
             organisation="Test data",
             preferred_languages=["English"] + rng.sample(_LANGUAGES[1:], k=rng.randint(0, 2)),
             code_of_conduct_accepted=True,
-            consent_personality_profiling=takes_quiz,
+            consent_personality_profiling=True,
             consent_share_interests=True,
             companion_emails=[],
         ),
         user=user,
         settings=settings,
     )
-    upload_payment_screenshot(PaymentScreenshotRequest(screenshot=TEST_GUEST_SCREENSHOT), user=user, settings=settings)
-    if takes_quiz:
-        submit_personality_responses(
-            PersonalityResponsesRequest(**{f"q{i}": rng.randint(1, 5) for i in range(1, 13)}),
-            user=user,
-            settings=settings,
-        )
+    submit_personality_responses(
+        PersonalityResponsesRequest(**{f"q{i}": rng.randint(1, 5) for i in range(1, 13)}),
+        user=user,
+        settings=settings,
+    )
     submit_social_preferences(
         SocialPreferencesRequest(**{k: rng.choice(v) for k, v in _PREFERENCE_CHOICES.items()}),
         user=user,
         settings=settings,
     )
     submit_interests(InterestsSelectionRequest(interest_slugs=rng.sample(slugs, k=3)), user=user, settings=settings)
+    upload_payment_screenshot(PaymentScreenshotRequest(screenshot=TEST_GUEST_SCREENSHOT), user=user, settings=settings)

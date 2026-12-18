@@ -10,7 +10,6 @@ def test_36_guests_seated_at_9_tables_before_check_in_with_companions_apart(clie
             f"guest-{i}",
             f"guest{i}@example.com",
             f"Guest{i}",
-            consent_prof=(i % 2 == 0),
             companions=["GUEST1@example.com"] if i == 0 else None,
         )
 

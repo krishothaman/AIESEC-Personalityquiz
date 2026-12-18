@@ -135,10 +135,7 @@ export function DashboardPage() {
 
   if (!participant) return null
 
-  const questionnaireComplete =
-    participant.has_preferences &&
-    participant.has_interests &&
-    (!participant.consent_personality_profiling || participant.has_personality_profile)
+  const questionnaireComplete = participant.assessment_complete
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14 space-y-8">

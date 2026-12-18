@@ -23,7 +23,7 @@ test('full participant journey from landing page to match reveal on desktop and 
   await page.getByLabel(/Preferred display name/i).fill('Aarav')
   await page.getByLabel(/I confirm that I am at least 18 years old/i).check()
   await page.getByLabel(/I agree to the Event Code of Conduct/i).check()
-  await page.getByRole('button', { name: /Complete Registration/i }).click()
+  await page.getByRole('button', { name: /Register & Start the Test/i }).click()
 
   // 4. Mini-IPIP 12 Questions (one at a time, using Back button once to verify answer preservation)
   await expect(page).toHaveURL(/\/assessment/)
@@ -50,24 +50,29 @@ test('full participant journey from landing page to match reveal on desktop and 
   await page.getByRole('button', { name: /^Travel$/i }).click()
   await page.getByRole('button', { name: /Books and literature/i }).click()
   await expect(page.getByText(/3 \/ 3 selected/i)).toBeVisible()
-  await page.getByRole('button', { name: /View My Café Profile/i }).click()
+  await page.getByRole('button', { name: /Save & Continue to Payment/i }).click()
 
-  // 7. Results Page
+  // 7. Payment: scan the QR, upload a screenshot (the QR image itself stands in for one)
+  await expect(page).toHaveURL(/\/payment/)
+  await page.locator('#payment-screenshot').setInputFiles('public/img/payment-qr.jpg')
+  await page.getByRole('button', { name: /Upload and confirm my seat/i }).click()
+
+  // 8. Results Page
   await expect(page).toHaveURL(/\/results/)
   await expect(page.getByRole('heading', { name: 'Aarav' })).toBeVisible()
   await expect(page.getByText(/Entertainment-oriented event profile/i)).toBeVisible()
 
-  // 8. Dashboard (pre-publish waiting message)
+  // 9. Dashboard (pre-publish waiting message)
   await page.getByRole('link', { name: /Go to Dashboard/i }).click()
   await expect(page).toHaveURL(/\/dashboard/)
   await expect(page.getByText(/Your connection is waiting to be discovered\./i)).toBeVisible()
 
-  // 9. Add a friend's email from the dashboard
+  // 10. Add a friend's email from the dashboard
   await page.getByLabel(/Friends you’re coming with/i).fill('friend.e2e@example.com')
   await page.getByRole('button', { name: /^Save$/ }).click()
   await expect(page.getByText(/Saved\. We’ll seat you at different tables\./i)).toBeVisible()
 
-  // 10. Organiser makes and publishes the dinner tables (through the API, as the admin page does)
+  // 11. Organiser makes and publishes the dinner tables (through the API, as the admin page does)
   const tokenRes = await request.post(`${API}/api/dev-auth/token`, {
     data: { email: 'organiser@aiesec.example.com', role: 'organiser' },
   })

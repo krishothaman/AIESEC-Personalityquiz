@@ -32,11 +32,11 @@ const FALLBACK_EVENT: PublicEvent = {
 const STEPS = [
   {
     title: 'Share how you talk',
-    text: 'Answer 12 short personality questions (optional), tell us how you like to talk, and pick 3 interests.',
+    text: 'Take the personality test: 12 short questions, how you like to talk, and 3 interests. Then pay the fee by UPI.',
   },
   {
     title: 'Get your profile card',
-    text: 'See your conversation strengths. If you skip the questions, your card is built from your interests.',
+    text: 'See your conversation strengths on your personality card.',
   },
   {
     title: 'Get seated',
@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: 'Do I have to complete the personality questionnaire?',
-    a: 'No, it’s optional. If you skip it, we seat you using your three interests, the languages you speak and how you like to talk.',
+    a: 'Yes. Everyone takes it, because your answers, your three interests and the languages you speak decide your table.',
   },
   {
     q: 'Is my personality result a psychological diagnosis?',
@@ -139,7 +139,7 @@ export function LandingPage() {
               ['Date', eventInfo.event_date],
               ['Where', eventInfo.venue_address],
               ['Seats', `${capacity} guests, tables of 4`],
-              ['Fee', `${REGISTRATION_FEE}, paid by UPI after you register`],
+              ['Fee', `${REGISTRATION_FEE}, paid by UPI after the personality test`],
               ['Who', 'Adults 18+'],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[72px_1fr] gap-3 px-4 py-3 border-b border-line last:border-0">
@@ -307,7 +307,7 @@ export function LandingPage() {
             </Link>
           </div>
           <p className="text-xs text-ink/60 mt-6 max-w-md mx-auto leading-relaxed">
-            Your raw questionnaire answers are scheduled for deletion after {eventInfo.raw_response_retention_days || 30} days. You can skip the personality questions, change what you share or delete your registration at any time.
+            Your raw questionnaire answers are scheduled for deletion after {eventInfo.raw_response_retention_days || 30} days. You can delete your registration at any time.
           </p>
         </div>
         </div>

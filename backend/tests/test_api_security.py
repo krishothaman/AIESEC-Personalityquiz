@@ -4,7 +4,7 @@ from tests.conftest import auth_headers
 from app.services.test_guests import TEST_GUEST_SCREENSHOT
 
 
-def _register_and_complete(client, user_id: str, email: str, name: str, consent_prof: bool = True, companions=None):
+def _register_and_complete(client, user_id: str, email: str, name: str, companions=None):
     h = auth_headers(user_id, email)
     reg = client.post(
         "/api/participants/register",
@@ -17,21 +17,18 @@ def _register_and_complete(client, user_id: str, email: str, name: str, consent_
             "organisation": "AIESEC Test",
             "preferred_languages": ["English"],
             "code_of_conduct_accepted": True,
-            "consent_personality_profiling": consent_prof,
+            "consent_personality_profiling": True,
             "consent_share_interests": True,
             "companion_emails": companions or [],
         },
     )
     assert reg.status_code == 201, reg.text
-    paid = client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT})
-    assert paid.status_code == 200, paid.text
-    if consent_prof:
-        p = client.post(
-            "/api/assessments/personality",
-            headers=h,
-            json={f"q{i}": 4 for i in range(1, 13)},
-        )
-        assert p.status_code == 200
+    p = client.post(
+        "/api/assessments/personality",
+        headers=h,
+        json={f"q{i}": 4 for i in range(1, 13)},
+    )
+    assert p.status_code == 200
     prefs = client.post(
         "/api/assessments/preferences",
         headers=h,
@@ -52,6 +49,8 @@ def _register_and_complete(client, user_id: str, email: str, name: str, consent_
         json={"interest_slugs": ["music", "travel", "books-literature"]},
     )
     assert ints.status_code == 200
+    paid = client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT})
+    assert paid.status_code == 200, paid.text
     return reg.json()
 
 
@@ -66,8 +65,25 @@ def test_unauthorised_and_rbac_enforcement(client, test_repo):
     assert client.post("/api/admin/rounds", headers=p_headers, json={"name": "Hack"}).status_code == 403
 
 
-def test_duplicate_registration_and_opt_out_block(client):
-    p1 = _register_and_complete(client, "user-dup", "dup@example.com", "Maya", consent_prof=False)
+def test_duplicate_registration_and_test_is_compulsory(client):
+    # Skipping the personality test or shared interests is refused at registration
+    for skipped in ("consent_personality_profiling", "consent_share_interests"):
+        res = client.post(
+            "/api/participants/register",
+            headers=auth_headers("user-skip", "skip@example.com"),
+            json={
+                "full_name": "Skip Full",
+                "preferred_name": "Skip",
+                "email": "skip@example.com",
+                "is_18_plus": True,
+                "preferred_languages": ["English"],
+                "code_of_conduct_accepted": True,
+                skipped: False,
+            },
+        )
+        assert res.status_code == 422
+
+    p1 = _register_and_complete(client, "user-dup", "dup@example.com", "Maya")
     assert p1["participant_code"] == "AIE001"
 
     # Duplicate registration blocked with 409
@@ -81,19 +97,13 @@ def test_duplicate_registration_and_opt_out_block(client):
             "is_18_plus": True,
             "preferred_languages": ["English"],
             "code_of_conduct_accepted": True,
-            "consent_personality_profiling": False,
-            "consent_share_interests": True,
         },
     )
     assert dup_resp.status_code == 409
 
-    # Opt-out participant cannot submit personality responses
-    pers_resp = client.post(
-        "/api/assessments/personality",
-        headers=auth_headers("user-dup", "dup@example.com"),
-        json={f"q{i}": 3 for i in range(1, 13)},
-    )
-    assert pers_resp.status_code == 403
+    # Nor can a guest switch them off afterwards
+    off = client.patch("/api/participants/me", headers=auth_headers("user-dup", "dup@example.com"), json={"consent_share_interests": False})
+    assert off.status_code == 422
 
 
 def test_locked_published_privacy_and_concurrent_admin_ops(client, test_repo):

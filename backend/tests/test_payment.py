@@ -9,14 +9,14 @@ _REGISTRATION = {
     "is_18_plus": True,
     "preferred_languages": ["English"],
     "code_of_conduct_accepted": True,
-    "consent_personality_profiling": False,
-    "consent_share_interests": True,
 }
 
 
 def _register_without_paying(client):
     h = auth_headers("payer-1", "pay@example.com")
     assert client.post("/api/participants/register", headers=h, json=_REGISTRATION).status_code == 201
+    pers = client.post("/api/assessments/personality", headers=h, json={f"q{i}": 3 for i in range(1, 13)})
+    assert pers.status_code == 200, pers.text
     prefs = client.post(
         "/api/assessments/preferences",
         headers=h,
@@ -41,6 +41,16 @@ def test_upload_needs_a_registration(client):
     assert res.status_code == 404
 
 
+def test_payment_comes_after_the_personality_test(client):
+    h = auth_headers("early-1", "early@example.com")
+    reg = {**_REGISTRATION, "email": "early@example.com"}
+    assert client.post("/api/participants/register", headers=h, json=reg).status_code == 201
+    res = client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT})
+    assert res.status_code == 409
+    me = client.get("/api/participants/me", headers=h).json()["participant"]
+    assert me["assessment_complete"] is False and me["payment_submitted"] is False
+
+
 def test_only_real_images_are_accepted(client):
     h = _register_without_paying(client)
     for bad in ("not an image", "data:image/png;base64,bm90IGEgcG5n", "data:text/html;base64,PGh0bWw+"):
@@ -51,7 +61,7 @@ def test_guests_are_seated_only_after_uploading_their_payment(client, test_repo)
     h = _register_without_paying(client)
     event = test_repo.get_active_event("beyond-the-bio")
     me = client.get("/api/participants/me", headers=h).json()["participant"]
-    assert me["payment_submitted"] is False
+    assert me["assessment_complete"] is True and me["payment_submitted"] is False
     assert [m.id for m in load_matchable_participants(test_repo, event["id"])] == []
 
     paid = client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT})

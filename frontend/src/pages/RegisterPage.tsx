@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
 import { apiRequest, parseEmailList } from '../lib/api'
 import { LANGUAGE_OPTIONS } from '../lib/constants'
-import { useAuth } from '../context/AuthContext'
+import { homePath, isOrganiser, useAuth } from '../context/AuthContext'
 
 export function RegisterPage() {
   const { token, user, participant, refreshMe } = useAuth()
@@ -17,17 +17,11 @@ export function RegisterPage() {
   const [languages, setLanguages] = useState<string[]>(['English'])
   const [is18Plus, setIs18Plus] = useState(false)
   const [codeOfConduct, setCodeOfConduct] = useState(false)
-  const [consentProfiling, setConsentProfiling] = useState(true)
-  const [consentShareInterests, setConsentShareInterests] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   React.useEffect(() => {
-    if (user?.role === 'organiser' || user?.role === 'admin') {
-      navigate('/admin', { replace: true })
-    } else if (participant) {
-      navigate(participant.payment_submitted ? '/assessment' : '/payment', { replace: true })
-    }
+    if (user && (isOrganiser(user) || participant)) navigate(homePath(user, participant), { replace: true })
   }, [user, participant, navigate])
 
   const toggleLanguage = (lang: string) => {
@@ -61,15 +55,15 @@ export function RegisterPage() {
             organisation: organisation || null,
             preferred_languages: languages,
             code_of_conduct_accepted: codeOfConduct,
-            consent_personality_profiling: consentProfiling,
-            consent_share_interests: consentShareInterests,
+            consent_personality_profiling: true,
+            consent_share_interests: true,
             companion_emails: parseEmailList(companions),
           }),
         },
         token
       )
+      // refreshMe loads the new registration and the effect above moves on to the personality test
       await refreshMe()
-      navigate('/payment')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not complete registration.')
     } finally {
@@ -231,32 +225,15 @@ export function RegisterPage() {
 
             <div className="bg-bottle-tint/70 border border-bottle/30 rounded-2xl p-4 space-y-3">
               <p className="text-xs label-caps text-ink flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-claret-dark" /> Optional Consent Preferences
+                <Sparkles className="w-3.5 h-3.5 text-claret-dark" /> What happens next
               </p>
-
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={consentProfiling}
-                  onChange={(e) => setConsentProfiling(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-line text-ink"
-                />
-                <span className="text-sm text-ink/90">
-                  <strong>Answer the personality questions (optional):</strong> 12 short Mini-IPIP questions give you a personality card and let us use personality when we seat you. If you leave this unticked, you skip the questions and we seat you on interests and conversation preferences only.
-                </span>
-              </label>
-
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={consentShareInterests}
-                  onChange={(e) => setConsentShareInterests(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-line text-ink"
-                />
-                <span className="text-sm text-ink/90">
-                  <strong>Show my tablemates the interests we share (optional)</strong>
-                </span>
-              </label>
+              <p className="text-sm text-ink/90">
+                <strong>1. Personality test:</strong> 12 short questions, how you like to talk, and 3 interests. Everyone
+                takes it, because it decides your table. Your tablemates see the interests you share.
+              </p>
+              <p className="text-sm text-ink/90">
+                <strong>2. Pay the fee:</strong> scan the UPI QR and upload a screenshot of your payment to confirm your seat.
+              </p>
             </div>
           </div>
 
@@ -269,9 +246,9 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-bottle label-caps text-[13px] font-medium text-paper py-3.5 rounded-2xl hover:bg-bottle-dark transition-colors disabled:opacity-60"
+            className="btn btn-primary w-full disabled:opacity-60"
           >
-            {submitting ? 'Registering…' : 'Complete Registration & Continue'}
+            {submitting ? 'Registering…' : 'Register & Start the Test'}
           </button>
         </form>
       </div>

@@ -131,6 +131,7 @@ def get_admin_overview(
         "event": event,
         "metrics": {
             "total_registrations": len(active),
+            "paid": len([p for p in active if p.get("payment_submitted_at") and p["status"] != "withdrawn"]),
             "completed_questionnaires": completed_q,
             "checked_in": len(checked_in),
             "absent": len(absent),
@@ -550,6 +551,8 @@ def get_admin_round_matches(
     matches = repo.get_round_matches(round_id)
     matched_ids = {pid for m in matches for pid in m.get("member_ids", [])}
     all_parts = repo.list_participants(event["id"])
+    # Only guests who finished the test and paid can be seated, so only they are offered here
+    seatable = {m.id for m in load_matchable_participants(repo, event["id"])}
     unmatched = [
         {
             "id": p["id"],
@@ -562,6 +565,7 @@ def get_admin_round_matches(
         and p["status"] != "withdrawn"
         and p["status"] != "deleted"
         and p["id"] not in matched_ids
+        and p["id"] in seatable
     ]
 
     return {
@@ -593,7 +597,7 @@ def _ensure_round_follows_hard_rules(repo: Any, event: Dict[str, Any], rnd: Dict
     for m in repo.get_round_matches(rnd["id"]):
         label = m.get("table_label") or f"Table {m.get('table_number')}"
         if any(pid not in by_id for pid in m["member_ids"]):
-            err = "a guest at this table is no longer registered."
+            err = "a guest at this table has withdrawn, or has not finished the test and paid."
         else:
             err = validate_group_constraints(m["member_ids"], by_id, excluded, prior, allow_repeat)
         if err:
@@ -625,6 +629,12 @@ def manual_swap_or_assign(
 
         by_id, excluded, prior, allow_repeat = _hard_rule_context(repo, event, rnd, settings)
         matches = repo.get_round_matches(round_id)
+        for pid in (payload.participant_a_id, payload.participant_b_id):
+            if pid and pid not in by_id:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="That guest can't be seated yet: they need to finish the personality test and pay.",
+                )
 
         if payload.action == "swap":
             if not payload.participant_b_id:

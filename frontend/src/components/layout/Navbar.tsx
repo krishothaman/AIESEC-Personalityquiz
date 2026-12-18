@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { isOrganiser as isOrganiserUser, useAuth } from '../../context/AuthContext'
 import { EVENT_NAME, Mark, Wordmark } from '../brand/Brand'
 
 export function Navbar() {
@@ -9,14 +9,17 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
-  const isOrganiser = user?.role === 'organiser' || user?.role === 'admin'
+  const isOrganiser = isOrganiserUser(user)
+  // Organisers never register, so they never see the guest steps
+  const guest = isOrganiser ? null : participant
 
   const links: { to: string; label: string }[] = [
     ...(user ? [] : [{ to: '/', label: 'Home' }]),
     { to: '/privacy', label: 'Privacy & Conduct' },
     ...(user && !participant && !isOrganiser ? [{ to: '/register', label: 'Complete Registration' }] : []),
-    ...(participant && !participant.payment_submitted ? [{ to: '/payment', label: 'Pay Fee' }] : []),
-    ...(participant?.payment_submitted
+    ...(guest && !guest.assessment_complete ? [{ to: '/assessment', label: 'Personality Test' }] : []),
+    ...(guest?.assessment_complete && !guest.payment_submitted ? [{ to: '/payment', label: 'Pay Fee' }] : []),
+    ...(guest?.assessment_complete && guest.payment_submitted
       ? [
           { to: '/assessment', label: 'Questionnaire' },
           { to: '/results', label: 'My Profile' },

@@ -27,12 +27,18 @@ export function PaymentPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!participant) return <Navigate to="/register" replace />
+  if (!participant.assessment_complete) return <Navigate to="/assessment" replace />
   const alreadyPaid = participant.payment_submitted
 
   const choose = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     setError(null)
     if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setScreenshot(null)
+      setError('Upload a JPG, PNG or WebP screenshot.')
+      return
+    }
     try {
       setScreenshot(await shrinkImage(file))
     } catch {
@@ -49,7 +55,7 @@ export function PaymentPage() {
     try {
       await apiRequest('/api/participants/me/payment', { method: 'POST', body: JSON.stringify({ screenshot }) }, token)
       await refreshMe()
-      navigate('/assessment')
+      navigate('/results')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not upload your screenshot. Try again.')
     } finally {
@@ -114,7 +120,7 @@ export function PaymentPage() {
               </>
             )}
           </label>
-          <input id="payment-screenshot" type="file" accept="image/*" onChange={choose} className="sr-only" />
+          <input id="payment-screenshot" type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} className="sr-only" />
 
           {error && (
             <div role="alert" className="text-sm text-red-800 bg-red-50 border border-red-200 px-4 py-3">
