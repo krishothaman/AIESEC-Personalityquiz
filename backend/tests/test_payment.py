@@ -77,3 +77,29 @@ def test_only_organisers_can_see_a_screenshot(client, test_repo):
     org = auth_headers("organiser-1", "org@example.com")
     res = client.get(f"/api/admin/participants/{pid}/payment", headers=org)
     assert res.status_code == 200 and res.json()["screenshot"] == TEST_GUEST_SCREENSHOT
+
+
+def test_answers_can_be_reviewed_and_changed_until_payment_then_locked(client):
+    h = _register_without_paying(client)
+    mine = client.get("/api/assessments/mine", headers=h).json()
+    assert mine["personality"] == {f"q{i}": 3 for i in range(1, 13)}
+    assert mine["preferences"]["conversation_depth"] == "mix"
+    assert sorted(mine["interest_slugs"]) == ["movies-tv", "music", "travel"]
+
+    # Before paying: changing answers works
+    assert client.post("/api/assessments/personality", headers=h, json={f"q{i}": 4 for i in range(1, 13)}).status_code == 200
+    assert client.get("/api/assessments/mine", headers=h).json()["personality"]["q1"] == 4
+
+    assert client.post("/api/participants/me/payment", headers=h, json={"screenshot": TEST_GUEST_SCREENSHOT}).status_code == 200
+
+    # After paying: every answer endpoint refuses, and nothing changes
+    assert client.post("/api/assessments/personality", headers=h, json={f"q{i}": 1 for i in range(1, 13)}).status_code == 409
+    assert client.post(
+        "/api/assessments/preferences",
+        headers=h,
+        json={"conversation_depth": "deep", "initiation_style": "depends", "conversation_pace": "either",
+              "event_goal": "new_friendships", "different_energy_openness": "yes"},
+    ).status_code == 409
+    assert client.post("/api/assessments/interests", headers=h, json={"interest_slugs": ["music", "travel", "fashion"]}).status_code == 409
+    mine = client.get("/api/assessments/mine", headers=h).json()
+    assert mine["personality"]["q1"] == 4 and mine["preferences"]["conversation_depth"] == "mix"

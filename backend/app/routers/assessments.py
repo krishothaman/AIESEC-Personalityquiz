@@ -1,3 +1,5 @@
+from typing import Tuple
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.auth import AuthenticatedUser, get_current_user
@@ -35,10 +37,48 @@ def _maybe_mark_assessed(repo, participant: dict) -> None:
             repo.update_participant(participant["id"], {"status": "assessed"})
 
 
+def _my_participant(repo, user: AuthenticatedUser, settings: Settings) -> Tuple[dict, dict]:
+    event = repo.get_active_event(settings.default_event_slug)
+    participant = repo.get_participant_by_user(event["id"], user.user_id)
+    if not participant:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complete registration first.")
+    return event, participant
+
+
+def _answering_participant(repo, user: AuthenticatedUser, settings: Settings) -> Tuple[dict, dict]:
+    """Answers can be changed until the guest pays; after that their table is planned from them."""
+    event, participant = _my_participant(repo, user, settings)
+    if participant.get("payment_submitted_at"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Your answers are locked because you have paid. Your table is planned from them.",
+        )
+    return event, participant
+
+
 @router.get("/questions")
 def get_mini_ipip_questions():
     # Do NOT include which personality trait each item measures while participant is completing it
     return [{"id": item["id"], "text": item["text"]} for item in MINI_IPIP_ITEMS]
+
+
+@router.get("/mine")
+def get_my_answers(
+    user: AuthenticatedUser = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+):
+    """The guest's saved answers, so they can review them before paying."""
+    repo = get_repo()
+    _, participant = _my_participant(repo, user, settings)
+    responses = repo.get_personality_responses(participant["id"]) or {}
+    personality = {f"q{i}": responses.get(f"q{i}") for i in range(1, 13)}
+    prefs = repo.get_preferences(participant["id"]) or {}
+    return {
+        # Raw answers are purged after the retention period; then there is nothing to show
+        "personality": personality if all(personality.values()) else None,
+        "preferences": {k: prefs.get(k) for k in SocialPreferencesRequest.model_fields} if prefs else None,
+        "interest_slugs": [i["slug"] for i in repo.get_participant_interests(participant["id"])],
+    }
 
 
 @router.post("/personality")
@@ -48,10 +88,7 @@ def submit_personality_responses(
     settings: Settings = Depends(get_settings),
 ):
     repo = get_repo()
-    event = repo.get_active_event(settings.default_event_slug)
-    participant = repo.get_participant_by_user(event["id"], user.user_id)
-    if not participant:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complete registration first.")
+    event, participant = _answering_participant(repo, user, settings)
 
     consents = repo.get_consents(participant["id"]) or {}
     if not consents.get("consent_personality_profiling"):
@@ -110,10 +147,7 @@ def submit_social_preferences(
     settings: Settings = Depends(get_settings),
 ):
     repo = get_repo()
-    event = repo.get_active_event(settings.default_event_slug)
-    participant = repo.get_participant_by_user(event["id"], user.user_id)
-    if not participant:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complete registration first.")
+    _, participant = _answering_participant(repo, user, settings)
 
     prefs = repo.upsert_preferences(participant["id"], payload.model_dump())
     consents = repo.get_consents(participant["id"]) or {}
@@ -156,10 +190,7 @@ def submit_interests(
     settings: Settings = Depends(get_settings),
 ):
     repo = get_repo()
-    event = repo.get_active_event(settings.default_event_slug)
-    participant = repo.get_participant_by_user(event["id"], user.user_id)
-    if not participant:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complete registration first.")
+    _, participant = _answering_participant(repo, user, settings)
 
     try:
         items = repo.set_participant_interests(participant["id"], payload.interest_slugs)

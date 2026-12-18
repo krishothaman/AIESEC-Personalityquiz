@@ -2,11 +2,12 @@ import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { homePath, isOrganiser, useAuth } from '../../context/AuthContext'
 
-type Step = 'registered' | 'assessed' | 'paid'
+type Step = 'answering' | 'assessed' | 'paid'
 
 /**
  * Signed-in pages. `step` is how far through sign-up a guest must be to see the page
  * (register, then the personality test, then payment); anyone not there yet is sent to their next step.
+ * 'answering' is the personality test: open from registration until payment, after which answers are locked.
  * Organisers never register, so guest pages send them to the organiser area.
  */
 export function ProtectedRoute({ children, step }: { children: React.ReactNode; step?: Step }) {
@@ -23,7 +24,7 @@ export function ProtectedRoute({ children, step }: { children: React.ReactNode; 
     const ready =
       !isOrganiser(user) &&
       !!participant &&
-      (step === 'registered' ||
+      ((step === 'answering' && !participant.payment_submitted) ||
         (step === 'assessed' && participant.assessment_complete) ||
         (step === 'paid' && participant.assessment_complete && participant.payment_submitted))
     if (!ready) return <Navigate to={homePath(user, participant)} replace />

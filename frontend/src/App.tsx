@@ -55,7 +55,7 @@ export function App() {
                 <Route
                   path="/assessment"
                   element={
-                    <ProtectedRoute step="registered">
+                    <ProtectedRoute step="answering">
                       <AssessmentPage />
                     </ProtectedRoute>
                   }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Check, Download, ImageUp } from 'lucide-react'
+import { Check, Download, ImageUp, PencilLine } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { REGISTRATION_FEE } from '../components/brand/Brand'
@@ -98,6 +98,18 @@ export function PaymentPage() {
             <li>Upload it below.</li>
           </ol>
         </div>
+
+        {!alreadyPaid && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between border border-line bg-white px-4 py-3">
+            <p className="text-sm text-ink/80">
+              Want to check your answers first? You can change them until you pay. Once your screenshot is uploaded,
+              they’re locked, because your table is planned from them.
+            </p>
+            <button type="button" onClick={() => navigate('/assessment')} className="btn btn-ghost shrink-0">
+              <PencilLine className="w-4 h-4" aria-hidden="true" /> Review my answers
+            </button>
+          </div>
+        )}
 
         {alreadyPaid && !screenshot && (
           <div role="status" className="flex items-center gap-2 text-sm text-bottle bg-bottle-tint border border-line px-4 py-3">

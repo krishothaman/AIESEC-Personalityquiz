@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -31,6 +31,13 @@ interface InterestItem {
   slug: string
   label: string
   icon_name: string
+}
+
+/** What GET /api/assessments/mine returns: the guest's saved answers, for review before paying. */
+interface SavedAnswers {
+  personality: Record<string, number> | null
+  preferences: Record<string, string | null> | null
+  interest_slugs: string[]
 }
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -85,10 +92,37 @@ export function AssessmentPage() {
 
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // A guest who finished the test comes back here from the payment page to review it before paying
+  const reviewing = !!participant?.assessment_complete
+  const started = useRef(false)
 
   useEffect(() => {
     if (!participant) {
       navigate('/register', { replace: true })
+      return
+    }
+    if (started.current) return
+    started.current = true
+    if (participant.assessment_complete) {
+      // Start from the first statement with everything they answered filled in
+      setSection('personality')
+      apiRequest<SavedAnswers>('/api/assessments/mine', {}, token)
+        .then((saved) => {
+          if (saved.personality) setAnswers(saved.personality)
+          if (saved.preferences) {
+            const p = saved.preferences
+            setPrefs((prev) => ({
+              ...prev,
+              ...Object.fromEntries(Object.keys(prev).map((k) => [k, p[k] ?? ''])),
+            }))
+            setFun((prev) => ({
+              ...prev,
+              ...Object.fromEntries(Object.keys(prev).map((k) => [k, p[k] ?? ''])),
+            }))
+          }
+          setSelectedSlugs(saved.interest_slugs)
+        })
+        .catch(() => {})
       return
     }
     // Everyone takes the personality test; pick up after it if it is already done
@@ -96,7 +130,7 @@ export function AssessmentPage() {
     if (participant.selected_interests?.length) {
       setSelectedSlugs(participant.selected_interests)
     }
-  }, [participant, navigate])
+  }, [participant, navigate, token])
 
   useEffect(() => {
     apiRequest<InterestItem[]>('/api/interests').then(setAllInterests).catch(() => {})
@@ -199,8 +233,8 @@ export function AssessmentPage() {
         token
       )
       await refreshMe()
-      // Test done: next comes the fee, unless they already paid and were only updating answers
-      navigate(participant?.payment_submitted ? '/results' : '/payment')
+      // Test done: next comes the fee (answers are locked once paid, so paid guests never get here)
+      navigate('/payment')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save interests.')
     } finally {
@@ -210,6 +244,12 @@ export function AssessmentPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14" onKeyDown={handleKeyAnswer}>
+      {reviewing && (
+        <div role="status" className="mb-6 text-sm text-ink/80 bg-paper border border-line px-4 py-3">
+          You’re reviewing your answers. Change anything you like, then go through to the end to save. Once you pay,
+          your answers are locked, because your table is planned from them.
+        </div>
+      )}
       {/* Stepper Header */}
       <div className="flex items-center justify-center gap-2 sm:gap-4 mb-8 text-xs font-semibold">
         <button

@@ -21,7 +21,6 @@ export function Navbar() {
     ...(guest?.assessment_complete && !guest.payment_submitted ? [{ to: '/payment', label: 'Pay Fee' }] : []),
     ...(guest?.assessment_complete && guest.payment_submitted
       ? [
-          { to: '/assessment', label: 'Questionnaire' },
           { to: '/results', label: 'My Profile' },
           { to: '/dashboard', label: 'Dashboard' },
           { to: '/feedback', label: 'Feedback' },
