@@ -7,7 +7,8 @@ from app.schemas.event import EventPublicResponse, InterestItem
 router = APIRouter(prefix="/api", tags=["public"])
 
 
-@router.get("/health")
+# HEAD too: uptime monitors (UptimeRobot on its free plan) only send HEAD, and their pings keep Render awake
+@router.api_route("/health", methods=["GET", "HEAD"])
 def health_check(settings: Settings = Depends(get_settings)):
     repo = get_repo()
     event = repo.get_active_event(settings.default_event_slug)
