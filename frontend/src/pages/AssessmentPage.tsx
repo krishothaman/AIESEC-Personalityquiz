@@ -67,11 +67,9 @@ export function AssessmentPage() {
     conversation_depth: 'mix',
     initiation_style: 'depends',
     conversation_pace: 'either',
-    partner_preference: 'open',
     event_goal: 'new_friendships',
     different_energy_openness: 'yes',
     talk_for_hours_topic: '',
-    avoid_known_people: 'no_preference',
     private_organiser_note: '',
   })
 

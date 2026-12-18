@@ -24,7 +24,6 @@ class MatchableParticipant:
     conversation_depth: str
     initiation_style: str
     conversation_pace: str
-    partner_preference: str
     event_goal: str
     different_energy_openness: str
     talk_for_hours_topic: Optional[str]
@@ -99,9 +98,7 @@ def conversation_compatibility(p1: MatchableParticipant, p2: MatchableParticipan
 
 
 def _is_open_to_difference(p: MatchableParticipant) -> bool:
-    if p.partner_preference == "similar" or p.different_energy_openness == "prefer_similar":
-        return False
-    return p.partner_preference == "different" or p.different_energy_openness == "yes" or p.partner_preference == "open"
+    return p.different_energy_openness != "prefer_similar"
 
 
 def personality_compatibility(

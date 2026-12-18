@@ -229,11 +229,9 @@ class SqliteRepository:
                     conversation_depth TEXT NOT NULL,
                     initiation_style TEXT NOT NULL,
                     conversation_pace TEXT NOT NULL,
-                    partner_preference TEXT NOT NULL,
                     event_goal TEXT NOT NULL,
                     different_energy_openness TEXT NOT NULL,
                     talk_for_hours_topic TEXT,
-                    avoid_known_people TEXT NOT NULL,
                     private_organiser_note TEXT,
                     bucket_list TEXT,
                     unpopular_opinion TEXT,
@@ -372,6 +370,11 @@ class SqliteRepository:
                 cur.execute("ALTER TABLE participants ADD COLUMN companion_emails TEXT NOT NULL DEFAULT '[]'")
             if "payment_submitted_at" not in cols:
                 cur.execute("ALTER TABLE participants ADD COLUMN payment_submitted_at TEXT")
+            # Same as supabase/migrations/009: these two questions were removed from the form
+            pref_cols = {r[1] for r in cur.execute("PRAGMA table_info(participant_preferences)").fetchall()}
+            for removed in ("partner_preference", "avoid_known_people"):
+                if removed in pref_cols:
+                    cur.execute(f"ALTER TABLE participant_preferences DROP COLUMN {removed}")
             self._upgrade_to_dinner_tables(cur)
             self._seed_defaults(cur)
             self._conn.commit()
@@ -805,19 +808,17 @@ class SqliteRepository:
                 """
                 INSERT INTO participant_preferences (
                     id, participant_id, conversation_depth, initiation_style, conversation_pace,
-                    partner_preference, event_goal, different_energy_openness, talk_for_hours_topic,
-                    avoid_known_people, private_organiser_note, bucket_list, unpopular_opinion,
+                    event_goal, different_energy_openness, talk_for_hours_topic,
+                    private_organiser_note, bucket_list, unpopular_opinion,
                     surprising_fact, three_words, submitted_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(participant_id) DO UPDATE SET
                     conversation_depth=excluded.conversation_depth,
                     initiation_style=excluded.initiation_style,
                     conversation_pace=excluded.conversation_pace,
-                    partner_preference=excluded.partner_preference,
                     event_goal=excluded.event_goal,
                     different_energy_openness=excluded.different_energy_openness,
                     talk_for_hours_topic=excluded.talk_for_hours_topic,
-                    avoid_known_people=excluded.avoid_known_people,
                     private_organiser_note=COALESCE(excluded.private_organiser_note, participant_preferences.private_organiser_note),
                     bucket_list=excluded.bucket_list,
                     unpopular_opinion=excluded.unpopular_opinion,
@@ -831,11 +832,9 @@ class SqliteRepository:
                     prefs["conversation_depth"],
                     prefs["initiation_style"],
                     prefs["conversation_pace"],
-                    prefs["partner_preference"],
                     prefs["event_goal"],
                     prefs["different_energy_openness"],
                     prefs.get("talk_for_hours_topic"),
-                    prefs["avoid_known_people"],
                     prefs.get("private_organiser_note"),
                     prefs.get("bucket_list"),
                     prefs.get("unpopular_opinion"),
@@ -1893,6 +1892,7 @@ class SupabaseRepository:
 
 
 _repo_instance: Optional[Any] = None
+_repo_lock = threading.Lock()
 
 
 def build_repository(settings: Optional[Settings] = None) -> Any:
@@ -1903,9 +1903,12 @@ def build_repository(settings: Optional[Settings] = None) -> Any:
 
 
 def get_repo() -> Any:
+    # Requests run on several threads; build once so schema upgrades never run in parallel.
     global _repo_instance
     if _repo_instance is None:
-        _repo_instance = build_repository()
+        with _repo_lock:
+            if _repo_instance is None:
+                _repo_instance = build_repository()
     return _repo_instance
 
 

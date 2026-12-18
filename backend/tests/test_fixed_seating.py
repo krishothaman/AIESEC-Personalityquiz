@@ -30,7 +30,6 @@ def make(i, r, e=None, checked_in=False, langs=("English",), topic=None):
         conversation_depth=r.choice(["deep", "lighthearted", "mix"]),
         initiation_style=r.choice(["initiate", "prefer_other", "depends"]),
         conversation_pace=r.choice(["slow", "fast", "either"]),
-        partner_preference=r.choice(["similar", "different", "open"]),
         event_goal=r.choice(["new_friendships", "professional_networking", "new_perspectives", "comfort_zone", "having_fun"]),
         different_energy_openness=r.choice(["yes", "prefer_similar", "no_preference"]),
         talk_for_hours_topic=topic, checked_in=checked_in, status="assessed",

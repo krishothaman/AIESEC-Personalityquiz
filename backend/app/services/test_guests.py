@@ -26,10 +26,8 @@ _PREFERENCE_CHOICES = {
     "conversation_depth": ["lighthearted", "deep", "mix"],
     "initiation_style": ["initiate", "prefer_other", "depends"],
     "conversation_pace": ["slow", "fast", "either"],
-    "partner_preference": ["similar", "different", "open"],
     "event_goal": ["new_friendships", "professional_networking", "new_perspectives", "comfort_zone", "having_fun"],
     "different_energy_openness": ["yes", "no_preference", "prefer_similar"],
-    "avoid_known_people": ["yes", "no_preference"],
 }
 
 

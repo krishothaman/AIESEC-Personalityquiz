@@ -213,7 +213,6 @@ def get_my_results(
             "conversation_depth": prefs.get("conversation_depth"),
             "initiation_style": prefs.get("initiation_style"),
             "conversation_pace": prefs.get("conversation_pace"),
-            "partner_preference": prefs.get("partner_preference"),
             "event_goal": prefs.get("event_goal"),
             "different_energy_openness": prefs.get("different_energy_openness"),
             "talk_for_hours_topic": prefs.get("talk_for_hours_topic"),

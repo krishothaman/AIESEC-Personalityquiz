@@ -13,24 +13,25 @@ DISCLAIMER = (
 )
 
 SUBSCALE_NOTE = (
-    "Subscale notice: This questionnaire uses only the 4-item Extraversion, Agreeableness, and "
-    "Intellect/Imagination subscales of the public-domain Mini-IPIP (Donnellan et al., 2006). "
+    "Subscale notice: This questionnaire adapts only the 4-item Extraversion, Agreeableness, and "
+    "Intellect/Imagination subscales of the public-domain Mini-IPIP (Donnellan et al., 2006), "
+    "written as first-person sentences, with one Agreeableness item swapped for another from the same IPIP pool. "
     "It does not measure Conscientiousness or Emotional Stability and is not a full Big Five assessment."
 )
 
 MINI_IPIP_ITEMS = [
-    {"id": "q1", "text": "Am the life of the party.", "trait": "E", "keyed": "+"},
-    {"id": "q2", "text": "Sympathize with others' feelings.", "trait": "A", "keyed": "+"},
-    {"id": "q3", "text": "Have a vivid imagination.", "trait": "O", "keyed": "+"},
-    {"id": "q4", "text": "Don't talk a lot.", "trait": "E", "keyed": "-"},
-    {"id": "q5", "text": "Am not really interested in others.", "trait": "A", "keyed": "-"},
-    {"id": "q6", "text": "Have difficulty understanding abstract ideas.", "trait": "O", "keyed": "-"},
-    {"id": "q7", "text": "Talk to a lot of different people at parties.", "trait": "E", "keyed": "+"},
-    {"id": "q8", "text": "Feel others' emotions.", "trait": "A", "keyed": "+"},
-    {"id": "q9", "text": "Am not interested in abstract ideas.", "trait": "O", "keyed": "-"},
-    {"id": "q10", "text": "Keep in the background.", "trait": "E", "keyed": "-"},
-    {"id": "q11", "text": "Am not interested in other people's problems.", "trait": "A", "keyed": "-"},
-    {"id": "q12", "text": "Do not have a good imagination.", "trait": "O", "keyed": "-"},
+    {"id": "q1", "text": "I am the life of the party.", "trait": "E", "keyed": "+"},
+    {"id": "q2", "text": "I make people feel at ease.", "trait": "A", "keyed": "+"},
+    {"id": "q3", "text": "I have a vivid imagination.", "trait": "O", "keyed": "+"},
+    {"id": "q4", "text": "I don't talk a lot.", "trait": "E", "keyed": "-"},
+    {"id": "q5", "text": "I am not really interested in others.", "trait": "A", "keyed": "-"},
+    {"id": "q6", "text": "I have difficulty understanding abstract ideas.", "trait": "O", "keyed": "-"},
+    {"id": "q7", "text": "I talk to a lot of different people at parties.", "trait": "E", "keyed": "+"},
+    {"id": "q8", "text": "I feel others' emotions.", "trait": "A", "keyed": "+"},
+    {"id": "q9", "text": "I am not interested in abstract ideas.", "trait": "O", "keyed": "-"},
+    {"id": "q10", "text": "I keep in the background.", "trait": "E", "keyed": "-"},
+    {"id": "q11", "text": "I am not interested in other people's problems.", "trait": "A", "keyed": "-"},
+    {"id": "q12", "text": "I do not have a good imagination.", "trait": "O", "keyed": "-"},
 ]
 
 ARCHETYPES: Dict[str, Dict[str, object]] = {
@@ -164,7 +165,7 @@ def classify_archetype(
     depth = prefs.get("conversation_depth")
     initiation = prefs.get("initiation_style")
     pace = prefs.get("conversation_pace")
-    partner_pref = prefs.get("partner_preference")
+    energy_openness = prefs.get("different_energy_openness")
     goal = prefs.get("event_goal")
 
     # Rule 1: The Social Butterfly
@@ -182,7 +183,7 @@ def classify_archetype(
         )
 
     # Rule 3: The Explorer
-    if o_norm >= 62.5 and (partner_pref == "different" or goal == "new_perspectives"):
+    if o_norm >= 62.5 and (energy_openness == "yes" or goal == "new_perspectives"):
         return (
             "The Explorer",
             f"Rule matched: Intellect/Imagination ({o_norm:.0f}%) >= 62.5% with curiosity for different perspectives.",

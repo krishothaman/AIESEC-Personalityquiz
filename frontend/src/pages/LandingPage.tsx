@@ -50,7 +50,7 @@ const STEPS = [
 
 const PROMISES = [
   ['No walking up to strangers.', 'You get a table number and conversation starters.'],
-  ['You choose who to avoid.', 'Ask not to sit with people you already know, or send organisers a private note about seating.'],
+  ['You choose who to avoid.', 'Send organisers a private note about anyone you’d rather not sit with.'],
   ['Your contacts stay private.', 'We share contact details only when both of you opt in.'],
 ]
 

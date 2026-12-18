@@ -51,10 +51,8 @@ INTEREST_SLUGS = [
 DEPTHS = ["lighthearted", "deep", "mix"]
 INITIATIONS = ["initiate", "prefer_other", "depends"]
 PACES = ["slow", "fast", "either"]
-PARTNER_PREFS = ["similar", "different", "open"]
 GOALS = ["new_friendships", "professional_networking", "new_perspectives", "comfort_zone", "having_fun"]
 ENERGY_OPENNESS = ["yes", "no_preference", "prefer_similar"]
-AVOID_KNOWN = ["yes", "no_preference"]
 
 LANGUAGE_POOLS = [
     ["English"],
@@ -108,11 +106,9 @@ def seed_60_participants(
             "conversation_depth": DEPTHS[idx % len(DEPTHS)],
             "initiation_style": INITIATIONS[(idx + 1) % len(INITIATIONS)],
             "conversation_pace": PACES[(idx + 2) % len(PACES)],
-            "partner_preference": PARTNER_PREFS[idx % len(PARTNER_PREFS)],
             "event_goal": GOALS[idx % len(GOALS)],
             "different_energy_openness": ENERGY_OPENNESS[idx % len(ENERGY_OPENNESS)],
             "talk_for_hours_topic": f"Stories about {INTEREST_SLUGS[idx % len(INTEREST_SLUGS)].replace('-', ' ')}",
-            "avoid_known_people": AVOID_KNOWN[idx % len(AVOID_KNOWN)],
             "private_organiser_note": None,
             "bucket_list": "Visit an independent bookshop café in every continent",
             "unpopular_opinion": "Decaf espresso can still be delicious",

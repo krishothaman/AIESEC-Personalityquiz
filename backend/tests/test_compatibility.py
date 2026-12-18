@@ -12,7 +12,6 @@ def _make_p(
     depth="mix",
     init="depends",
     pace="either",
-    partner_pref="open",
     goal="new_friendships",
     energy="no_preference",
     share_interests=True,
@@ -33,7 +32,6 @@ def _make_p(
         conversation_depth=depth,
         initiation_style=init,
         conversation_pace=pace,
-        partner_preference=partner_pref,
         event_goal=goal,
         different_energy_openness=energy,
         talk_for_hours_topic=None,
@@ -81,9 +79,9 @@ def test_opt_out_weight_rescaling():
 
 
 def test_round2_unexpected_match_rewards_difference_only_when_both_open():
-    p_high = _make_p("p1", e=5.0, a=5.0, o=5.0, partner_pref="different", energy="yes")
-    p_low_open = _make_p("p2", e=1.0, a=1.0, o=1.0, partner_pref="different", energy="yes")
-    p_low_closed = _make_p("p3", e=1.0, a=1.0, o=1.0, partner_pref="similar", energy="prefer_similar")
+    p_high = _make_p("p1", e=5.0, a=5.0, o=5.0, energy="yes")
+    p_low_open = _make_p("p2", e=1.0, a=1.0, o=1.0, energy="no_preference")
+    p_low_closed = _make_p("p3", e=1.0, a=1.0, o=1.0, energy="prefer_similar")
 
     open_pair = compute_pair_compatibility(p_high, p_low_open, DEFAULT_WEIGHTS, round_type="unexpected")
     closed_pair = compute_pair_compatibility(p_high, p_low_closed, DEFAULT_WEIGHTS, round_type="unexpected")

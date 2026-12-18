@@ -31,7 +31,6 @@ class SocialPreferencesRequest(BaseModel):
     conversation_depth: Literal["lighthearted", "deep", "mix"]
     initiation_style: Literal["initiate", "prefer_other", "depends"]
     conversation_pace: Literal["slow", "fast", "either"]
-    partner_preference: Literal["similar", "different", "open"]
     event_goal: Literal[
         "new_friendships",
         "professional_networking",
@@ -41,7 +40,6 @@ class SocialPreferencesRequest(BaseModel):
     ]
     different_energy_openness: Literal["yes", "no_preference", "prefer_similar"]
     talk_for_hours_topic: Optional[str] = Field(default=None, max_length=250)
-    avoid_known_people: Literal["yes", "no_preference"]
     private_organiser_note: Optional[str] = Field(default=None, max_length=500)
     # Optional fun questions (never used for personality inference or shared without permission)
     bucket_list: Optional[str] = Field(default=None, max_length=250)

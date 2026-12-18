@@ -6,20 +6,23 @@ export const LIKERT_OPTIONS = [
   { value: 5, label: 'Very accurate' },
 ] as const
 
-// Exact 12 Mini-IPIP items in exact order; trait labels intentionally omitted during completion
+// 12 Mini-IPIP items in order, written as full "I ..." sentences. Q2 uses "Make people feel
+// at ease" (an Agreeableness item from the same IPIP pool) in place of "Sympathize with others'
+// feelings". Trait labels are intentionally omitted during completion. Keep in step with
+// MINI_IPIP_ITEMS in backend/app/services/personality.py.
 export const MINI_IPIP_QUESTIONS = [
-  { id: 'q1', text: 'Am the life of the party.' },
-  { id: 'q2', text: "Sympathize with others' feelings." },
-  { id: 'q3', text: 'Have a vivid imagination.' },
-  { id: 'q4', text: "Don't talk a lot." },
-  { id: 'q5', text: 'Am not really interested in others.' },
-  { id: 'q6', text: 'Have difficulty understanding abstract ideas.' },
-  { id: 'q7', text: 'Talk to a lot of different people at parties.' },
-  { id: 'q8', text: "Feel others' emotions." },
-  { id: 'q9', text: 'Am not interested in abstract ideas.' },
-  { id: 'q10', text: 'Keep in the background.' },
-  { id: 'q11', text: "Am not interested in other people's problems." },
-  { id: 'q12', text: 'Do not have a good imagination.' },
+  { id: 'q1', text: 'I am the life of the party.' },
+  { id: 'q2', text: 'I make people feel at ease.' },
+  { id: 'q3', text: 'I have a vivid imagination.' },
+  { id: 'q4', text: "I don't talk a lot." },
+  { id: 'q5', text: 'I am not really interested in others.' },
+  { id: 'q6', text: 'I have difficulty understanding abstract ideas.' },
+  { id: 'q7', text: 'I talk to a lot of different people at parties.' },
+  { id: 'q8', text: "I feel others' emotions." },
+  { id: 'q9', text: 'I am not interested in abstract ideas.' },
+  { id: 'q10', text: 'I keep in the background.' },
+  { id: 'q11', text: "I am not interested in other people's problems." },
+  { id: 'q12', text: 'I do not have a good imagination.' },
 ] as const
 
 export const LANGUAGE_OPTIONS = [
@@ -71,14 +74,6 @@ export const SOCIAL_PREF_QUESTIONS = {
       { value: 'either', label: 'Either' },
     ],
   },
-  partner_preference: {
-    question: 'What kind of person would you like to meet?',
-    options: [
-      { value: 'similar', label: 'Someone similar to me' },
-      { value: 'different', label: 'Someone different from me' },
-      { value: 'open', label: 'Open to anyone' },
-    ],
-  },
   event_goal: {
     question: 'What are you hoping to gain from this event?',
     options: [
@@ -95,13 +90,6 @@ export const SOCIAL_PREF_QUESTIONS = {
       { value: 'yes', label: 'Yes' },
       { value: 'no_preference', label: 'No preference' },
       { value: 'prefer_similar', label: 'Prefer similar social energy' },
-    ],
-  },
-  avoid_known_people: {
-    question: 'Would you prefer not to be paired with someone you already know?',
-    options: [
-      { value: 'yes', label: 'Yes' },
-      { value: 'no_preference', label: 'No preference' },
     ],
   },
 } as const

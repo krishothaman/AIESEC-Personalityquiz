@@ -80,7 +80,6 @@ def load_matchable_participants(repo: Any, event_id: str) -> List[MatchableParti
                 conversation_depth=prefs["conversation_depth"],
                 initiation_style=prefs["initiation_style"],
                 conversation_pace=prefs["conversation_pace"],
-                partner_preference=prefs["partner_preference"],
                 event_goal=prefs["event_goal"],
                 different_energy_openness=prefs["different_energy_openness"],
                 talk_for_hours_topic=prefs.get("talk_for_hours_topic"),

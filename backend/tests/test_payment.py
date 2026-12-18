@@ -24,10 +24,8 @@ def _register_without_paying(client):
             "conversation_depth": "mix",
             "initiation_style": "depends",
             "conversation_pace": "either",
-            "partner_preference": "open",
             "event_goal": "new_friendships",
             "different_energy_openness": "no_preference",
-            "avoid_known_people": "no_preference",
         },
     )
     assert prefs.status_code == 200, prefs.text

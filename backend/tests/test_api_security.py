@@ -36,10 +36,8 @@ def _register_and_complete(client, user_id: str, email: str, name: str, companio
             "conversation_depth": "deep",
             "initiation_style": "depends",
             "conversation_pace": "either",
-            "partner_preference": "open",
             "event_goal": "new_friendships",
             "different_energy_openness": "yes",
-            "avoid_known_people": "no_preference",
         },
     )
     assert prefs.status_code == 200

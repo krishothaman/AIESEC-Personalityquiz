@@ -18,7 +18,7 @@ interface AdminParticipant {
   interests: string[]
   archetype: string | null
   questionnaire_complete: boolean
-  preferences: { private_organiser_note?: string | null; avoid_known_people?: string } | null
+  preferences: { private_organiser_note?: string | null } | null
 }
 
 interface Exclusion {
