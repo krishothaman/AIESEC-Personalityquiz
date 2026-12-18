@@ -71,7 +71,7 @@ const FAQS = [
   },
   {
     q: 'Is my personality result a psychological diagnosis?',
-    a: 'No. We use three short, public-domain Mini-IPIP scales to suggest conversation starters and help with seating. It isn’t a clinical test, and it never decides whether you can come.',
+    a: 'No. It’s 12 quick statements about everyday situations that we use to suggest conversation starters and help with seating. It isn’t a clinical test, and it never decides whether you can come.',
   },
   {
     q: 'Who sees my answers and scores?',

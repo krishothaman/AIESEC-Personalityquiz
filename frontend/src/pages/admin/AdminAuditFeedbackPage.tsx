@@ -90,7 +90,7 @@ export function AdminAuditFeedbackPage() {
         <div>
           <h2 className="font-display text-xl font-medium text-ink">Data Retention Enforcement</h2>
           <p className="text-xs text-ink/75">
-            Clears raw Mini-IPIP item answers whose configured retention period (default 30 days) has elapsed.
+            Clears raw personality question answers whose configured retention period (default 30 days) has elapsed.
           </p>
           {purgeMsg && <p className="text-xs font-semibold text-bottle mt-1">{purgeMsg}</p>}
         </div>

@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.personality import classify_archetype, reverse_score, score_mini_ipip
+from app.services.personality import MINI_IPIP_ITEMS, classify_archetype, reverse_score, score_mini_ipip
 
 
 def test_reverse_scoring():
@@ -12,7 +12,7 @@ def test_minimum_personality_scores():
     answers = {
         "q1": 1, "q2": 1, "q3": 1,
         "q4": 5, "q5": 5, "q6": 5,
-        "q7": 1, "q8": 1, "q9": 5,
+        "q7": 1, "q8": 1, "q9": 1,
         "q10": 5, "q11": 5, "q12": 5,
     }
     res = score_mini_ipip(answers)
@@ -29,7 +29,7 @@ def test_maximum_personality_scores():
     answers = {
         "q1": 5, "q2": 5, "q3": 5,
         "q4": 1, "q5": 1, "q6": 1,
-        "q7": 5, "q8": 5, "q9": 1,
+        "q7": 5, "q8": 5, "q9": 5,
         "q10": 1, "q11": 1, "q12": 1,
     }
     res = score_mini_ipip(answers)
@@ -86,3 +86,18 @@ def test_deterministic_archetype_classification():
 
     arch3, _ = classify_archetype(50.0, 50.0, 50.0, {"conversation_depth": "mix", "initiation_style": "depends"})
     assert arch3 == "The Chameleon"
+
+
+def test_scoring_matches_item_list():
+    # Each trait has 4 distinct statements, 2 normal and 2 flipped, and scoring follows the list.
+    keys = {"E": "extraversion_raw", "A": "agreeableness_raw", "O": "intellect_raw"}
+    assert len({item["text"] for item in MINI_IPIP_ITEMS}) == 12
+    for trait, key in keys.items():
+        items = [i for i in MINI_IPIP_ITEMS if i["trait"] == trait]
+        assert len(items) == 4
+        assert sorted(i["keyed"] for i in items) == ["+", "+", "-", "-"]
+        # Max on this trait only: agree with normal statements, disagree with flipped ones
+        answers = {f"q{n}": 3 for n in range(1, 13)}
+        for i in items:
+            answers[i["id"]] = 5 if i["keyed"] == "+" else 1
+        assert score_mini_ipip(answers)[key] == 5.0

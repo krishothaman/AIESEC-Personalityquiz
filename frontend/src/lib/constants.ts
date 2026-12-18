@@ -6,23 +6,22 @@ export const LIKERT_OPTIONS = [
   { value: 5, label: 'Very accurate' },
 ] as const
 
-// 12 Mini-IPIP items in order, written as full "I ..." sentences. Q2 uses "Make people feel
-// at ease" (an Agreeableness item from the same IPIP pool) in place of "Sympathize with others'
-// feelings". Trait labels are intentionally omitted during completion. Keep in step with
-// MINI_IPIP_ITEMS in backend/app/services/personality.py.
+// 12 event statements in order, each about a different everyday situation. Trait labels are
+// intentionally omitted during completion. Keep in step with MINI_IPIP_ITEMS (texts and
+// scoring) in backend/app/services/personality.py.
 export const MINI_IPIP_QUESTIONS = [
-  { id: 'q1', text: 'I am the life of the party.' },
-  { id: 'q2', text: 'I make people feel at ease.' },
-  { id: 'q3', text: 'I have a vivid imagination.' },
-  { id: 'q4', text: "I don't talk a lot." },
-  { id: 'q5', text: 'I am not really interested in others.' },
-  { id: 'q6', text: 'I have difficulty understanding abstract ideas.' },
-  { id: 'q7', text: 'I talk to a lot of different people at parties.' },
-  { id: 'q8', text: "I feel others' emotions." },
-  { id: 'q9', text: 'I am not interested in abstract ideas.' },
-  { id: 'q10', text: 'I keep in the background.' },
-  { id: 'q11', text: "I am not interested in other people's problems." },
-  { id: 'q12', text: 'I do not have a good imagination.' },
+  { id: 'q1', text: 'I enjoy being the centre of attention.' },
+  { id: 'q2', text: 'I notice when someone is left out and try to include them.' },
+  { id: 'q3', text: 'I often go down rabbit holes reading about random topics.' },
+  { id: 'q4', text: 'At parties, I mostly stick with people I already know.' },
+  { id: 'q5', text: 'I tend to judge people quickly when I first meet them.' },
+  { id: 'q6', text: 'Daydreaming feels like a waste of time to me.' },
+  { id: 'q7', text: 'A busy social weekend leaves me energised, not drained.' },
+  { id: 'q8', text: "I'm happy to change my plans to help a friend." },
+  { id: 'q9', text: "I love trying food, music or places I've never tried before." },
+  { id: 'q10', text: 'In group chats, I read more than I reply.' },
+  { id: 'q11', text: "I'd rather win an argument than keep the peace." },
+  { id: 'q12', text: 'I find art and poetry hard to get into.' },
 ] as const
 
 export const LANGUAGE_OPTIONS = [

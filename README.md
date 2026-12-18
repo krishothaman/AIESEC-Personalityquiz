@@ -23,13 +23,13 @@ Organisers use `/admin` to see registrations, check guests in, add do-not-seat-t
 
 ## 2. How seating works (explained simply)
 
-### A. The personality questionnaire (Mini-IPIP)
-Guests who agree to personality profiling answer **12 statements** on a 1–5 scale (`1 = Very inaccurate` to `5 = Very accurate`). They are adapted from the public-domain **Mini-IPIP** (Donnellan et al., 2006): written as full sentences (*"I am the life of the party."*), with Q2 swapped to *"I make people feel at ease."*, another Agreeableness statement from the same IPIP pool. They measure **3 traits**, 4 statements each:
+### A. The personality questionnaire
+Guests answer **12 statements** on a 1–5 scale (`1 = Very inaccurate` to `5 = Very accurate`). Each statement is about a different everyday situation (*"In group chats, I read more than I reply."*). They were written for this event and follow the layout of the public-domain **Mini-IPIP** (Donnellan et al., 2006), but they are not a validated test. They measure **3 traits**, 4 statements each:
 - **Extraversion (E):** social energy, comfort starting conversations.
 - **Agreeableness (A):** warmth, interest in others.
 - **Intellect / Imagination (O):** curiosity and creativity.
 
-Some statements are worded the other way round (*"I don't talk a lot"*). For those (`Q4, Q5, Q6, Q9, Q10, Q11, Q12`) the score is flipped:
+Each trait has 2 statements worded the other way round (*"At parties, I mostly stick with people I already know."*). For those (`Q4, Q5, Q6, Q10, Q11, Q12`) the score is flipped:
 ```text
 Reverse score = 6 - original answer
 ```

@@ -1,6 +1,7 @@
 """
-Mini-IPIP personality scoring engine (Extraversion, Agreeableness, Intellect/Imagination)
-and deterministic 8-archetype event profile classifier.
+Personality scoring engine (Extraversion, Agreeableness, Intellect/Imagination) for the 12
+event statements, laid out like the Mini-IPIP (4 per trait, 2 normal and 2 flipped), and the
+deterministic 8-archetype event profile classifier.
 """
 from __future__ import annotations
 
@@ -13,25 +14,25 @@ DISCLAIMER = (
 )
 
 SUBSCALE_NOTE = (
-    "Subscale notice: This questionnaire adapts only the 4-item Extraversion, Agreeableness, and "
-    "Intellect/Imagination subscales of the public-domain Mini-IPIP (Donnellan et al., 2006), "
-    "written as first-person sentences, with one Agreeableness item swapped for another from the same IPIP pool. "
-    "It does not measure Conscientiousness or Emotional Stability and is not a full Big Five assessment."
+    "Subscale notice: These 12 statements were written for this event, 4 each for Extraversion, "
+    "Agreeableness and Intellect/Imagination, following the structure of the public-domain Mini-IPIP "
+    "(Donnellan et al., 2006). They are not a validated psychological test, do not measure "
+    "Conscientiousness or Emotional Stability, and are not a full Big Five assessment."
 )
 
 MINI_IPIP_ITEMS = [
-    {"id": "q1", "text": "I am the life of the party.", "trait": "E", "keyed": "+"},
-    {"id": "q2", "text": "I make people feel at ease.", "trait": "A", "keyed": "+"},
-    {"id": "q3", "text": "I have a vivid imagination.", "trait": "O", "keyed": "+"},
-    {"id": "q4", "text": "I don't talk a lot.", "trait": "E", "keyed": "-"},
-    {"id": "q5", "text": "I am not really interested in others.", "trait": "A", "keyed": "-"},
-    {"id": "q6", "text": "I have difficulty understanding abstract ideas.", "trait": "O", "keyed": "-"},
-    {"id": "q7", "text": "I talk to a lot of different people at parties.", "trait": "E", "keyed": "+"},
-    {"id": "q8", "text": "I feel others' emotions.", "trait": "A", "keyed": "+"},
-    {"id": "q9", "text": "I am not interested in abstract ideas.", "trait": "O", "keyed": "-"},
-    {"id": "q10", "text": "I keep in the background.", "trait": "E", "keyed": "-"},
-    {"id": "q11", "text": "I am not interested in other people's problems.", "trait": "A", "keyed": "-"},
-    {"id": "q12", "text": "I do not have a good imagination.", "trait": "O", "keyed": "-"},
+    {"id": "q1", "text": "I enjoy being the centre of attention.", "trait": "E", "keyed": "+"},
+    {"id": "q2", "text": "I notice when someone is left out and try to include them.", "trait": "A", "keyed": "+"},
+    {"id": "q3", "text": "I often go down rabbit holes reading about random topics.", "trait": "O", "keyed": "+"},
+    {"id": "q4", "text": "At parties, I mostly stick with people I already know.", "trait": "E", "keyed": "-"},
+    {"id": "q5", "text": "I tend to judge people quickly when I first meet them.", "trait": "A", "keyed": "-"},
+    {"id": "q6", "text": "Daydreaming feels like a waste of time to me.", "trait": "O", "keyed": "-"},
+    {"id": "q7", "text": "A busy social weekend leaves me energised, not drained.", "trait": "E", "keyed": "+"},
+    {"id": "q8", "text": "I'm happy to change my plans to help a friend.", "trait": "A", "keyed": "+"},
+    {"id": "q9", "text": "I love trying food, music or places I've never tried before.", "trait": "O", "keyed": "+"},
+    {"id": "q10", "text": "In group chats, I read more than I reply.", "trait": "E", "keyed": "-"},
+    {"id": "q11", "text": "I'd rather win an argument than keep the peace.", "trait": "A", "keyed": "-"},
+    {"id": "q12", "text": "I find art and poetry hard to get into.", "trait": "O", "keyed": "-"},
 ]
 
 ARCHETYPES: Dict[str, Dict[str, object]] = {
@@ -139,7 +140,7 @@ def score_mini_ipip(answers: Dict[str, int]) -> Dict[str, float]:
 
     e_raw = round((cleaned["q1"] + reverse_score(cleaned["q4"]) + cleaned["q7"] + reverse_score(cleaned["q10"])) / 4.0, 2)
     a_raw = round((cleaned["q2"] + reverse_score(cleaned["q5"]) + cleaned["q8"] + reverse_score(cleaned["q11"])) / 4.0, 2)
-    o_raw = round((cleaned["q3"] + reverse_score(cleaned["q6"]) + reverse_score(cleaned["q9"]) + reverse_score(cleaned["q12"])) / 4.0, 2)
+    o_raw = round((cleaned["q3"] + reverse_score(cleaned["q6"]) + cleaned["q9"] + reverse_score(cleaned["q12"])) / 4.0, 2)
 
     return {
         "extraversion_raw": e_raw,
