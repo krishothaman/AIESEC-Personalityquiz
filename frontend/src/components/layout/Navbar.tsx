@@ -37,7 +37,8 @@ export function Navbar() {
       <div className="h-16 px-3 sm:px-5 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-3 shrink-0" aria-label={`${EVENT_NAME}, home`}>
           <Mark className="w-9 h-9 text-[15px]" />
-          <Wordmark className="text-[15px]" />
+          {/* On a phone the organiser button needs the room, so organisers see just the mark there */}
+          <Wordmark className={`text-[15px] ${isOrganiser ? 'hidden sm:inline-flex' : ''}`} />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-5 mr-auto ml-6" aria-label="Main navigation">
@@ -76,15 +77,23 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          className="lg:hidden p-2 -mr-1 text-ink hover:bg-ink/5"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-        >
-          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="lg:hidden flex items-center gap-2">
+          {/* Organisers reach the console in one tap on a phone, without opening the menu */}
+          {isOrganiser && !location.pathname.startsWith('/admin') && (
+            <Link to="/admin" onClick={() => setOpen(false)} className="btn-primary px-3 py-2.5">
+              Organiser
+            </Link>
+          )}
+          <button
+            type="button"
+            className="p-2 -mr-1 text-ink hover:bg-ink/5"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
