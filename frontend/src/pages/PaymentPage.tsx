@@ -75,8 +75,9 @@ export function PaymentPage() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-[220px_1fr] gap-6 items-start">
-          <figure className="border border-line bg-white p-3">
+        <div className="space-y-5">
+          {/* Full width so the QR is big enough to scan; h-auto keeps its proportions */}
+          <figure className="mx-auto w-full max-w-md border border-line bg-white p-3">
             <img src={QR_SRC} alt={`UPI QR code to pay the ${REGISTRATION_FEE} registration fee`} className="w-full h-auto" />
             <figcaption className="mt-2 text-center">
               <a
@@ -89,7 +90,7 @@ export function PaymentPage() {
             </figcaption>
           </figure>
 
-          <ol className="text-sm text-ink/80 space-y-2 list-decimal pl-5">
+          <ol className="mx-auto max-w-md text-sm text-ink/80 space-y-2 list-decimal pl-5">
             <li>
               Pay <strong className="text-ink">{REGISTRATION_FEE}</strong> by scanning the QR code. On a phone, save the QR
               and open it from your UPI app’s “scan from gallery”.
