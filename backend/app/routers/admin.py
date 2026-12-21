@@ -32,7 +32,7 @@ from app.services.matcher import (
 )
 from app.services.participant_builder import collect_prior_pairs, load_matchable_participants
 from app.services.privacy import purge_expired_personality_responses
-from app.services.test_guests import add_test_guests, remove_test_guests
+from app.services.test_guests import TestGuestError, add_test_guests, remove_test_guests
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -853,7 +853,11 @@ def add_test_guests_route(
             status_code=status.HTTP_409_CONFLICT,
             detail="Tables are locked or published. Unpublish and unlock them before adding test guests.",
         )
-    added = add_test_guests(repo, settings, event)
+    try:
+        added = add_test_guests(repo, settings, event)
+    except TestGuestError as exc:
+        # A plain HTTP error keeps the browser's CORS headers, so the organiser sees this message
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc))
     record_audit(repo, event["id"], user.user_id, "add_test_guests", "participants", None, {"added": added})
     return {"added": added}
 

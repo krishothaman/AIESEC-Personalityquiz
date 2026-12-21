@@ -151,3 +151,24 @@ def test_locked_published_privacy_and_concurrent_admin_ops(client, test_repo):
 
     # Attempting to overwrite published round fails with 409
     assert client.post(f"/api/admin/rounds/{r1_id}/generate", headers=ah, json={}).status_code == 409
+
+
+def test_unexpected_server_error_returns_json_with_cors_headers(monkeypatch):
+    """A crash must reach the browser as a readable error, not as "Failed to fetch"."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.routers import public
+
+    def boom():
+        raise RuntimeError("database unreachable")
+
+    monkeypatch.setattr(public, "get_repo", boom)
+    from app.config import get_settings
+
+    origin = get_settings().cors_origins[0]
+    with TestClient(app, raise_server_exceptions=False) as c:
+        res = c.get("/api/event", headers={"Origin": origin})
+    assert res.status_code == 500
+    assert res.headers.get("access-control-allow-origin") == origin
+    assert "try again" in res.json()["detail"]

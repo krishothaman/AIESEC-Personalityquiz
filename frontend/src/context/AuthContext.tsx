@@ -38,9 +38,10 @@ interface AuthContextValue {
   user: AuthUser | null
   participant: ParticipantSummary | null
   loading: boolean
-  signInWithPassword: (email: string, password: string) => Promise<void>
-  signUpWithPassword: (email: string, password: string) => Promise<string | null>
-  sendMagicLink: (email: string) => Promise<void>
+  // captchaToken: the Turnstile token Supabase checks when CAPTCHA protection is on
+  signInWithPassword: (email: string, password: string, captchaToken?: string) => Promise<void>
+  signUpWithPassword: (email: string, password: string, captchaToken?: string) => Promise<string | null>
+  sendMagicLink: (email: string, captchaToken?: string) => Promise<void>
   devSignIn: (email: string, role?: 'participant' | 'organiser') => Promise<void>
   signOut: () => Promise<void>
   refreshMe: () => Promise<void>
@@ -124,26 +125,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [syncMe, token])
 
-  const signInWithPassword = async (email: string, password: string) => {
+  const signInWithPassword = async (email: string, password: string, captchaToken?: string) => {
     if (isDevLocalAuth) {
       await devSignIn(email, 'participant')
       return
     }
     if (!supabase) throw new Error('Supabase Auth is not configured.')
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
     if (error) throw error
     const t = data.session?.access_token ?? null
     setToken(t)
     await syncMe(t)
   }
 
-  const signUpWithPassword = async (email: string, password: string): Promise<string | null> => {
+  const signUpWithPassword = async (email: string, password: string, captchaToken?: string): Promise<string | null> => {
     if (isDevLocalAuth) {
       await devSignIn(email, 'participant')
       return null
     }
     if (!supabase) throw new Error('Supabase Auth is not configured.')
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken } })
     if (error) throw error
     if (data.session?.access_token) {
       setToken(data.session.access_token)
@@ -153,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return 'Check your email inbox to confirm your account, then return to sign in.'
   }
 
-  const sendMagicLink = async (email: string) => {
+  const sendMagicLink = async (email: string, captchaToken?: string) => {
     if (isDevLocalAuth) {
       await devSignIn(email, 'participant')
       return
@@ -161,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) throw new Error('Supabase Auth is not configured.')
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/register` },
+      options: { emailRedirectTo: `${window.location.origin}/register`, captchaToken },
     })
     if (error) throw error
   }

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { KeyRound, Mail, Shield } from 'lucide-react'
 import { homePath, useAuth } from '../context/AuthContext'
 import { isDevLocalAuth } from '../lib/supabase'
+import { Turnstile, turnstileSiteKey } from '../components/Turnstile'
+
+const needsCaptcha = Boolean(turnstileSiteKey) && !isDevLocalAuth
 
 export function AuthPage() {
   const { signInWithPassword, signUpWithPassword, sendMagicLink, devSignIn, user, participant } = useAuth()
@@ -14,6 +17,9 @@ export function AuthPage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  // A token works once, so the check is remounted after every attempt
+  const [captchaRun, setCaptchaRun] = useState(0)
 
   React.useEffect(() => {
     if (user) {
@@ -26,20 +32,25 @@ export function AuthPage() {
     setError(null)
     setStatusMsg(null)
     setSubmitting(true)
+    const token = captchaToken ?? undefined
     try {
       if (mode === 'signin') {
-        await signInWithPassword(email, password)
+        await signInWithPassword(email, password, token)
       } else if (mode === 'signup') {
-        const msg = await signUpWithPassword(email, password)
+        const msg = await signUpWithPassword(email, password, token)
         if (msg) setStatusMsg(msg)
       } else {
-        await sendMagicLink(email)
+        await sendMagicLink(email, token)
         setStatusMsg('Sign-in link sent. Check your inbox.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.')
     } finally {
       setSubmitting(false)
+      if (needsCaptcha) {
+        setCaptchaToken(null)
+        setCaptchaRun((n) => n + 1)
+      }
     }
   }
 
@@ -126,9 +137,20 @@ export function AuthPage() {
             </div>
           )}
 
+          {needsCaptcha && (
+            <div className="space-y-1.5">
+              <Turnstile key={captchaRun} onToken={setCaptchaToken} />
+              {!captchaToken && !submitting && (
+                <p className="text-xs text-ink/60">
+                  Waiting for the security check. If it doesn't appear, turn off any ad blocker and reload the page.
+                </p>
+              )}
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || (needsCaptcha && !captchaToken)}
             className="btn-primary w-full py-3.5"
           >
             {submitting

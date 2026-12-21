@@ -7,6 +7,7 @@ They are recognised only by their email domain, which is reserved and never rece
 
 from __future__ import annotations
 
+import logging
 import random
 from typing import Any, Dict
 
@@ -17,7 +18,15 @@ from app.routers.participants import register_participant, upload_payment_screen
 from app.schemas.assessment import InterestsSelectionRequest, PersonalityResponsesRequest, SocialPreferencesRequest
 from app.schemas.participant import ParticipantRegisterRequest, PaymentScreenshotRequest
 
+logger = logging.getLogger(__name__)
+
 TEST_GUEST_DOMAIN = "testguest.example.com"
+# Give up after this many sign-ups fail in a row: something bigger than one bad address is wrong
+MAX_SIGN_UP_FAILURES = 5
+
+
+class TestGuestError(Exception):
+    """Adding test guests could not finish; the message says how far it got."""
 # A 1x1 PNG standing in for a payment screenshot, so test guests count as paid and get seated
 TEST_GUEST_SCREENSHOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
 
@@ -45,13 +54,26 @@ def add_test_guests(repo: Any, settings: Settings, event: Dict[str, Any]) -> int
     rng = random.Random()
 
     added = 0
+    failures = 0
     number = 1
     while added < free_seats:
         email = f"guest{number:02d}@{TEST_GUEST_DOMAIN}"
         number += 1
         if email in taken:
             continue
-        _sign_up(repo, settings, email, f"Test Guest {number - 1:02d}", slugs, rng)
+        try:
+            _sign_up(repo, settings, email, f"Test Guest {number - 1:02d}", slugs, rng)
+        except Exception:
+            # One bad address (for example a leftover login the auth service can't read) must not
+            # stop the run: it was cleaned up, so skip to the next number.
+            logger.exception("Could not add test guest %s; skipping it", email)
+            failures += 1
+            if failures >= MAX_SIGN_UP_FAILURES:
+                raise TestGuestError(
+                    f"Added {added} test guests, then {failures} sign-ups failed in a row. Check the server logs."
+                )
+            continue
+        failures = 0
         added += 1
     return added
 
@@ -69,6 +91,20 @@ def remove_test_guests(repo: Any, event: Dict[str, Any]) -> int:
 
 def _sign_up(repo: Any, settings: Settings, email: str, name: str, slugs: list, rng: random.Random) -> None:
     user = AuthenticatedUser(user_id=repo.create_login_user(email), email=email, role="participant")
+    try:
+        _fill_in(user, settings, name, slugs, rng)
+    except Exception:
+        # Leave nothing half-made behind, so the next run can reuse this address
+        event = repo.get_active_event(settings.default_event_slug)
+        participant = repo.get_participant_by_user(event["id"], user.user_id)
+        if participant:
+            repo.delete_participant_data(participant["id"])
+        repo.delete_login_user(user.user_id)
+        raise
+
+
+def _fill_in(user: AuthenticatedUser, settings: Settings, name: str, slugs: list, rng: random.Random) -> None:
+    email = user.email
     register_participant(
         ParticipantRegisterRequest(
             full_name=name,

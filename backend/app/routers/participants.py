@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.auth import AuthenticatedUser, get_current_user
 from app.config import Settings, get_settings
 from app.db import get_repo
+from app.rate_limit import per_address_limit
 from app.schemas.participant import (
     ParticipantRegisterRequest,
     PaymentScreenshotRequest,
@@ -16,7 +17,14 @@ from app.services.personality import VALID_ARCHETYPE_NAMES
 router = APIRouter(prefix="/api/participants", tags=["participants"])
 
 
-@router.post("/register", response_model=ParticipantSummaryResponse, status_code=status.HTTP_201_CREATED)
+# Each guest registers once. 40 an hour lets a whole 36-seat event register from one shared network,
+# while a script making fake guests in bulk is stopped.
+@router.post(
+    "/register",
+    response_model=ParticipantSummaryResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(per_address_limit("40/hour"))],
+)
 def register_participant(
     payload: ParticipantRegisterRequest,
     user: AuthenticatedUser = Depends(get_current_user),
@@ -83,7 +91,12 @@ def get_my_registration(
     return {"registered": True, "role": user.role, "participant": summary}
 
 
-@router.post("/me/payment", response_model=ParticipantSummaryResponse)
+# A screenshot can be 3 MB, so rapid re-uploads would churn the database.
+@router.post(
+    "/me/payment",
+    response_model=ParticipantSummaryResponse,
+    dependencies=[Depends(per_address_limit("40/hour"))],
+)
 def upload_payment_screenshot(
     payload: PaymentScreenshotRequest,
     user: AuthenticatedUser = Depends(get_current_user),

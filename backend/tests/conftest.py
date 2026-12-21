@@ -57,6 +57,8 @@ def client(test_repo, tmp_path):
         )
 
     app.dependency_overrides[get_settings] = override_settings
+    # Every test client is the same address, so start each test with fresh rate-limit counters
+    app.state.limiter.reset()
     with TestClient(app) as tc:
         yield tc
     app.dependency_overrides.clear()
