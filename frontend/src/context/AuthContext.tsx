@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { apiRequest } from '../lib/api'
+import { EVENT_CANCELLED } from '../lib/constants'
 import { isDevLocalAuth, supabase } from '../lib/supabase'
 
 export interface AuthUser {
@@ -162,7 +163,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) throw new Error('Supabase Auth is not configured.')
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/register`, captchaToken },
+      options: {
+        emailRedirectTo: `${window.location.origin}/register`,
+        captchaToken,
+        // No new accounts once the event is cancelled
+        shouldCreateUser: !EVENT_CANCELLED,
+      },
     })
     if (error) throw error
   }

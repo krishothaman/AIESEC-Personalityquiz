@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { FeltBackground } from './components/brand/Brand'
+import { EventGate } from './components/layout/EventGate'
 import { OrganiserRoute, ProtectedRoute } from './components/layout/ProtectedRoute'
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
@@ -27,6 +28,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <AuthProvider>
         <BrowserRouter>
+          <EventGate>
           <div className="min-h-screen flex flex-col text-ink">
             <FeltBackground />
             <div className="w-full max-w-[1240px] mx-auto px-2 sm:px-5 lg:px-8 pt-2 sm:pt-5 flex-1 flex flex-col">
@@ -103,6 +105,7 @@ export function App() {
             </div>
             <Footer />
           </div>
+          </EventGate>
         </BrowserRouter>
       </AuthProvider>
     </MotionConfig>

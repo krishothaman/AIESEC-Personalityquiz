@@ -92,3 +92,6 @@ export const SOCIAL_PREF_QUESTIONS = {
     ],
   },
 } as const
+
+/** The dinner is cancelled: guests see a notice, organisers keep the site for refunds. See EventGate. */
+export const EVENT_CANCELLED = true

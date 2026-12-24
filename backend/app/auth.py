@@ -78,3 +78,9 @@ def require_organiser(user: AuthenticatedUser = Depends(get_current_user)) -> Au
             detail="Organiser privileges are required to access this resource.",
         )
     return user
+
+
+def require_event_on(settings: Settings = Depends(get_settings)) -> None:
+    """Refuse guest actions once the event is cancelled, including deleting a registration we owe a refund on."""
+    if settings.event_cancelled:
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="This event has been cancelled.")

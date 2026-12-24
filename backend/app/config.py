@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     default_event_slug: str = "beyond-the-bio"
     # Fixed dinner seating is usually made before guests arrive, so check-in is not required by default
     seating_requires_check_in: bool = False
+    # The dinner is cancelled: guest actions are refused, organisers keep access for refunds
+    event_cancelled: bool = True
 
     @property
     def cors_origins(self) -> List[str]:

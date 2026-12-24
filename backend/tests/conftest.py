@@ -54,6 +54,7 @@ def client(test_repo, tmp_path):
             supabase_jwt_secret=TEST_JWT_SECRET,
             allowed_origins="http://localhost:5173",
             raw_response_retention_days=30,
+            event_cancelled=False,
         )
 
     app.dependency_overrides[get_settings] = override_settings

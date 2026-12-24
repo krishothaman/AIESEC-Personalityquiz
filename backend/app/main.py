@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -9,6 +9,7 @@ from slowapi.middleware import SlowAPIASGIMiddleware
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.auth import require_event_on
 from app.config import get_settings
 from app.rate_limit import limiter
 from app.routers import admin, assessments, feedback, matches, participants, public
@@ -98,9 +99,9 @@ app.add_middleware(
 
 app.include_router(public.router)
 app.include_router(participants.router)
-app.include_router(assessments.router)
-app.include_router(matches.router)
-app.include_router(feedback.router)
+app.include_router(assessments.router, dependencies=[Depends(require_event_on)])
+app.include_router(matches.router, dependencies=[Depends(require_event_on)])
+app.include_router(feedback.router, dependencies=[Depends(require_event_on)])
 app.include_router(admin.router)
 
 if settings.app_env in ("development", "test") and settings.database_backend == "sqlite":

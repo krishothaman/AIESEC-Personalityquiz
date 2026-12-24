@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.auth import AuthenticatedUser, get_current_user
+from app.auth import AuthenticatedUser, get_current_user, require_event_on
 from app.config import Settings, get_settings
 from app.db import get_repo
 from app.rate_limit import per_address_limit
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api/participants", tags=["participants"])
     "/register",
     response_model=ParticipantSummaryResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(per_address_limit("40/hour"))],
+    dependencies=[Depends(require_event_on), Depends(per_address_limit("40/hour"))],
 )
 def register_participant(
     payload: ParticipantRegisterRequest,
@@ -95,7 +95,7 @@ def get_my_registration(
 @router.post(
     "/me/payment",
     response_model=ParticipantSummaryResponse,
-    dependencies=[Depends(per_address_limit("40/hour"))],
+    dependencies=[Depends(require_event_on), Depends(per_address_limit("40/hour"))],
 )
 def upload_payment_screenshot(
     payload: PaymentScreenshotRequest,
@@ -115,7 +115,7 @@ def upload_payment_screenshot(
     return build_participant_summary(repo, updated)
 
 
-@router.patch("/me", response_model=ParticipantSummaryResponse)
+@router.patch("/me", response_model=ParticipantSummaryResponse, dependencies=[Depends(require_event_on)])
 def update_my_registration(
     payload: ParticipantUpdateRequest,
     user: AuthenticatedUser = Depends(get_current_user),
@@ -170,7 +170,7 @@ def update_my_registration(
     return build_participant_summary(repo, participant)
 
 
-@router.delete("/me")
+@router.delete("/me", dependencies=[Depends(require_event_on)])
 def delete_my_data(
     user: AuthenticatedUser = Depends(get_current_user),
     settings: Settings = Depends(get_settings),

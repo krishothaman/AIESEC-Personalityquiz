@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KeyRound, Mail, Shield } from 'lucide-react'
 import { homePath, useAuth } from '../context/AuthContext'
+import { EVENT_CANCELLED } from '../lib/constants'
 import { isDevLocalAuth } from '../lib/supabase'
 import { Turnstile, turnstileSiteKey } from '../components/Turnstile'
 
@@ -58,14 +59,18 @@ export function AuthPage() {
     <div className="max-w-[400px] mx-auto px-5 py-14 sm:py-20">
       <div className="space-y-7">
         <div className="space-y-2">
-          <h1 className="font-display text-4xl font-medium text-ink">Take your seat</h1>
+          <h1 className="font-display text-4xl font-medium text-ink">
+            {EVENT_CANCELLED ? 'Organiser sign-in' : 'Take your seat'}
+          </h1>
           <p className="text-[15px] text-ink/70">
-            Sign in to register for Four of a Kind or see your table.
+            {EVENT_CANCELLED
+              ? 'The event is cancelled. Only organisers can sign in to manage refunds.'
+              : 'Sign in to register for Four of a Kind or see your table.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-3 border-b border-line text-[13px]" role="tablist" aria-label="How to sign in">
-          {(['signin', 'signup', 'magic'] as const).map((tab) => (
+        <div className="grid grid-flow-col auto-cols-fr border-b border-line text-[13px]" role="tablist" aria-label="How to sign in">
+          {(['signin', 'signup', 'magic'] as const).filter((tab) => !(EVENT_CANCELLED && tab === 'signup')).map((tab) => (
             <button
               key={tab}
               type="button"
